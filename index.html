@@ -633,6 +633,121 @@
     .fx.miss { color: #b2b7c4; }
     @keyframes floatOut { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.55); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1.65); } }
 
+    .equiv-ghost {
+      pointer-events: none;
+      z-index: 14;
+      animation: equivGhost .72s cubic-bezier(.2, .82, .24, 1) forwards;
+    }
+
+    @keyframes equivGhost {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        filter: brightness(1);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--equiv-shift)), -50%) scale(1.13);
+        filter: brightness(1.8) saturate(1.3);
+      }
+      68% {
+        opacity: .92;
+        transform: translate(calc(-50% + var(--equiv-shift)), -50%) scale(.72) rotate(var(--equiv-spin));
+        filter: brightness(2.5) saturate(1.4);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--equiv-shift)), -50%) scale(.06) rotate(var(--equiv-spin));
+        filter: brightness(2.8) blur(3px);
+      }
+    }
+
+    .equiv-burst {
+      position: absolute;
+      z-index: 18;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .equiv-ring,
+    .equiv-mark,
+    .equiv-label,
+    .equiv-particle {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .equiv-ring {
+      width: 74px;
+      height: 74px;
+      border: 6px solid var(--heal);
+      border-radius: 50%;
+      box-shadow: 0 0 20px #7fe8a8cc, inset 0 0 16px #7fe8a888;
+      animation: equivRing .72s ease-out forwards;
+    }
+
+    .equiv-mark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border: 4px solid #effff4;
+      border-radius: 50%;
+      color: #123524;
+      background: var(--heal);
+      font-size: 34px;
+      font-weight: 1000;
+      line-height: 1;
+      text-shadow: 0 1px 0 #fff8;
+      box-shadow: 0 0 24px #7fe8a8dd, 0 6px 14px #0008;
+      animation: equivMark .78s cubic-bezier(.16, .86, .25, 1) forwards;
+    }
+
+    .equiv-label {
+      color: #dffff0;
+      font-size: 21px;
+      font-weight: 1000;
+      letter-spacing: .08em;
+      white-space: nowrap;
+      text-shadow: 0 2px 4px #000, 0 0 12px #2acb77;
+      animation: equivLabel .9s ease-out forwards;
+    }
+
+    .equiv-particle {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--heal);
+      box-shadow: 0 0 10px #a8ffc8;
+      animation: equivParticle .68s .08s ease-out forwards;
+    }
+
+    @keyframes equivRing {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.15); }
+      32% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.15); }
+    }
+
+    @keyframes equivMark {
+      0%, 12% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-16deg); }
+      38% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(4deg); }
+      68% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.42); }
+    }
+
+    @keyframes equivLabel {
+      0%, 26% { opacity: 0; transform: translate(-50%, 20px) scale(.75); }
+      45%, 72% { opacity: 1; transform: translate(-50%, 36px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, 18px) scale(1.14); }
+    }
+
+    @keyframes equivParticle {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(.45) rotate(0); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--particle-x)), calc(-50% + var(--particle-y))) scale(.05) rotate(180deg); }
+    }
+
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1195,7 +1310,7 @@
 
     function resetGame() {
       cancelAnimationFrame(rafId);
-      $$('.unit, .fx', $('#battlefield')).forEach(el => el.remove());
+      $$('.unit, .fx, .equiv-burst', $('#battlefield')).forEach(el => el.remove());
       for (const id of ['A', 'B']) {
         clearTimeout(hintTimers[id]);
         clearTimeout(hpFeedbackTimers[id]);
@@ -1514,6 +1629,7 @@
       if (!hasGold && a.value === b.value) {
         const later = a.born > b.born ? a : b;
         const earlier = later === a ? b : a;
+        equivalenceFx(a, b, lane, x);
         a.removed = true;
         b.removed = true;
         const player = game.players[later.owner];
@@ -1549,6 +1665,39 @@
       }
 
       return false;
+    }
+
+    function equivalenceFx(a, b, lane, x) {
+      const laneEl = $('#lane' + lane);
+      const laneWidth = Math.max(1, laneEl.clientWidth);
+      [a, b].forEach((unit, index) => {
+        if (!unit.element) return;
+        const ghost = unit.element.cloneNode(true);
+        ghost.removeAttribute('data-unit-id');
+        ghost.classList.add('equiv-ghost');
+        ghost.style.left = `${unit.x * 100}%`;
+        ghost.style.setProperty('--equiv-shift', `${(x - unit.x) * laneWidth}px`);
+        ghost.style.setProperty('--equiv-spin', index === 0 ? '-16deg' : '16deg');
+        laneEl.appendChild(ghost);
+        setTimeout(() => ghost.remove(), 780);
+      });
+
+      const burst = document.createElement('div');
+      burst.className = 'equiv-burst';
+      burst.style.left = `${x * 100}%`;
+      burst.style.top = lane === 0 ? '25%' : '75%';
+      const vectors = [
+        [0, -72], [46, -48], [72, 0], [46, 48],
+        [0, 72], [-46, 48], [-72, 0], [-46, -48]
+      ];
+      burst.innerHTML = `
+        <span class="equiv-ring"></span>
+        <span class="equiv-mark">=</span>
+        <span class="equiv-label">等值！</span>
+        ${vectors.map(([px, py]) => `<span class="equiv-particle" style="--particle-x:${px}px;--particle-y:${py}px"></span>`).join('')}
+      `;
+      $('#battlefield').appendChild(burst);
+      setTimeout(() => burst.remove(), 960);
     }
 
     function recordSuccessfulHit(a, b, later, earlier) {
