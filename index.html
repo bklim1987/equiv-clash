@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>等值交易战 · Equivalence Clash</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11141b;
+      --panel: #181c26;
+      --lane-1: #1d2230;
+      --lane-2: #202634;
+      --line: #343b4d;
+      --text: #f7f4ff;
+      --muted: #a9afc0;
+      --a: #8b7fe8;
+      --a-soft: #c6c0ff;
+      --b: #e8794f;
+      --b-soft: #ffc0a9;
+      --gold: #ffd54a;
+      --heal: #7fe8a8;
+      --damage: #ff8b6b;
+      --danger: #f25555;
+      --battle-height: min(45vh, 430px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% -10%, #262c3c 0, var(--bg) 46%);
+      color: var(--text);
+      font-family: Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+    }
+
+    button { font: inherit; }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+    }
+
+    .screen.active { display: flex; }
+
+    #setupScreen, #resultScreen {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      touch-action: pan-y;
+    }
+
+    .setup-card, .result-card {
+      width: min(900px, 96vw);
+      background: rgba(24, 28, 38, .96);
+      border: 1px solid #3b4257;
+      border-radius: 26px;
+      box-shadow: 0 30px 90px #0009;
+      padding: clamp(22px, 3vw, 38px);
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--gold);
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 62px); line-height: 1; }
+    .subtitle { color: var(--muted); margin: 10px 0 24px; font-size: clamp(16px, 2vw, 20px); }
+    .setup-title-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .rules-entry { flex: 0 0 auto; min-width: 116px; border-color: var(--gold); color: #fff0a6; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .setting {
+      background: #121620;
+      border: 1px solid #30374a;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .setting h2 { margin: 0 0 10px; font-size: 15px; color: #dfe2ed; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .form-grid .choice { width: 100%; }
+    .reveal-grid { display: grid; grid-template-columns: 1fr; }
+    .reveal-grid .choice { width: 100%; }
+
+    .choice, .primary, .secondary {
+      min-height: 48px;
+      border-radius: 13px;
+      border: 1px solid #40485e;
+      background: #232938;
+      color: var(--text);
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+
+    .choice:active, .primary:active, .secondary:active { transform: scale(.97); }
+    .choice.selected { border-color: var(--gold); background: #40391e; color: #fff5bc; }
+    .choice:disabled { opacity: .48; cursor: not-allowed; }
+
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .rule-chip {
+      min-height: 64px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #202635;
+      border-left: 4px solid var(--gold);
+      font-weight: 750;
+    }
+
+    .rule-chip span { display: block; color: var(--muted); font-size: 13px; font-weight: 500; margin-top: 3px; }
+
+    .setup-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .mode-note { color: var(--muted); font-size: 14px; }
+    .primary { background: linear-gradient(135deg, #f3c72e, #ff9f38); color: #251d00; border: 0; font-size: 20px; font-weight: 950; padding-inline: 30px; }
+    .secondary { font-weight: 800; }
+
+    #gameScreen {
+      flex-direction: column;
+      padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+      gap: 7px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      min-height: 54px;
+    }
+
+    .player-status { min-width: 0; display: grid; grid-template-columns: max-content minmax(70px, 1fr) max-content; align-items: center; gap: 10px; }
+    .player-status.b { direction: rtl; }
+    .player-name { min-width: 0; max-width: 12em; overflow: hidden; text-overflow: ellipsis; font-weight: 950; white-space: nowrap; }
+    .player-status.a .player-name { color: var(--a-soft); }
+    .player-status.b .player-name { color: var(--b-soft); }
+    .hp-number { font-size: 20px; font-weight: 950; font-variant-numeric: tabular-nums; }
+
+    .hp-track { position: relative; height: 18px; background: #090b10; border: 1px solid #41495c; border-radius: 99px; overflow: hidden; direction: ltr; }
+    .hp-fill { height: 100%; width: 100%; transition: width .25s ease; }
+    .player-status.a .hp-fill { background: linear-gradient(90deg, #6559ca, var(--a)); }
+    .player-status.b .hp-fill { margin-left: auto; background: linear-gradient(90deg, var(--b), #b54d2b); }
+    .hp-feedback {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      color: var(--heal);
+      font-size: 13px;
+      font-weight: 1000;
+      line-height: 1;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000;
+      pointer-events: none;
+    }
+    .hp-feedback.full { color: #e1e4eb; }
+    .hp-feedback.show { animation: hpFeedback 1s ease; }
+    @keyframes hpFeedback { 0%,100% { opacity: 0; transform: translateY(4px); } 16%,72% { opacity: 1; transform: translateY(0); } }
+
+    .timer {
+      min-width: 94px;
+      text-align: center;
+      font-weight: 1000;
+      font-size: 26px;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid #454d62;
+      background: #10131b;
+      padding: 7px 14px;
+      border-radius: 14px;
+    }
+
+    .timer.urgent { color: var(--damage); animation: timerPulse .6s infinite alternate; }
+    @keyframes timerPulse { to { box-shadow: 0 0 18px #ff8b6b66; } }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      place-items: center;
+      background: radial-gradient(circle, #171b25aa 0, #0b0d13e8 70%);
+      pointer-events: auto;
+    }
+    .countdown-overlay.active { display: grid; }
+    .countdown-number {
+      min-width: 1.5em;
+      text-align: center;
+      color: var(--gold);
+      font-size: clamp(110px, 24vw, 260px);
+      font-weight: 1000;
+      line-height: 1;
+      text-shadow: 0 0 18px #ffd54aaa, 0 10px 40px #000;
+    }
+    .countdown-number.pop { animation: countdownPop .9s cubic-bezier(.2,.85,.25,1); }
+    @keyframes countdownPop {
+      0% { opacity: 0; transform: scale(.35); }
+      28% { opacity: 1; transform: scale(1.12); }
+      72% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+
+    .opponent-strip {
+      min-height: 56px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+      padding: 4px 7vw;
+      border: 1px solid #2c3343;
+      border-radius: 14px;
+      background: #141823;
+    }
+
+    .opponent-strip.hidden { display: none; }
+    .mini-hand { display: flex; align-items: center; gap: 8px; }
+    .mini-hand.right { justify-content: flex-end; }
+    .mini-label { color: var(--muted); font-size: 12px; }
+    .mini-card { min-width: 52px; height: 38px; display: grid; place-items: center; background: #242a39; border: 2px solid; border-radius: 9px; font-weight: 850; }
+    .mini-hand.left .mini-card { border-color: var(--b); }
+    .mini-hand.right .mini-card { border-color: var(--a); }
+
+    #battlefield {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 180px;
+      max-height: none;
+      border: 1px solid #3d4558;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #181c27;
+      box-shadow: inset 0 0 50px #0008;
+    }
+
+    .base {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 5;
+      width: clamp(10px, 1.3vw, 20px);
+      display: grid;
+      place-items: center;
+      font-weight: 1000;
+      writing-mode: vertical-rl;
+      letter-spacing: .15em;
+    }
+
+    .base.a { left: 0; background: var(--a); box-shadow: 0 0 22px #8b7fe899; }
+    .base.b { right: 0; background: var(--b); box-shadow: 0 0 22px #e8794f99; }
+    .base.hit { animation: baseHit .32s ease; }
+    @keyframes baseHit { 50% { filter: brightness(2); width: 38px; } }
+
+    .midline {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      z-index: 4;
+      border-left: 3px dashed #d9dbea88;
+      pointer-events: none;
+    }
+
+    .midline span {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      transform: translateX(-50%);
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #161a24;
+      color: #d9dbea;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .lane {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: calc(50% - 5px);
+      overflow: hidden;
+    }
+
+    .lane[data-lane="0"] { top: 0; background: var(--lane-1); border-bottom: 1px solid #30384b; }
+    .lane[data-lane="1"] { bottom: 0; background: var(--lane-2); border-top: 1px solid #30384b; }
+    .lane::before { content: attr(data-label); position: absolute; left: 28px; top: 9px; color: #8d94a6; font-size: 12px; font-weight: 900; }
+    .lane.gold-active { animation: goldLane .8s infinite alternate; }
+    @keyframes goldLane { to { box-shadow: inset 0 0 35px #ffd54a44; background-color: #34301d; } }
+
+    .unit {
+      position: absolute;
+      top: 50%;
+      width: clamp(58px, 6.6vw, 94px);
+      height: clamp(48px, 6.8vh, 68px);
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      border: 3px solid;
+      font-weight: 1000;
+      font-size: clamp(16px, 2vw, 24px);
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 8px 18px #0007;
+      z-index: 3;
+      will-change: left;
+    }
+
+    .unit.a { color: #f7f5ff; background: #4a4382; border-color: var(--a); }
+    .unit.b { color: #fff7f3; background: #733b2b; border-color: var(--b); }
+    .unit.intercept { border-style: dashed; border-color: #fff; }
+    .unit.gold { color: #302500; background: var(--gold); border-color: #fff1a4; box-shadow: 0 0 24px #ffd54acc, 0 8px 18px #0007; }
+    .unit .dir {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: .9;
+      font-size: 18px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 3px #000b);
+    }
+    .unit.dir-right .dir { left: calc(100% + 7px); }
+    .unit.dir-left .dir { right: calc(100% + 7px); }
+
+    .stacked-fraction {
+      display: inline-grid;
+      grid-template-rows: 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      min-width: 1.35em;
+      vertical-align: middle;
+      line-height: .9;
+      font-size: .9em;
+      font-variant-numeric: tabular-nums;
+    }
+    .stacked-fraction .numerator { width: 100%; padding: 0 .12em .08em; border-bottom: .09em solid currentColor; text-align: center; }
+    .stacked-fraction .denominator { padding-top: .08em; }
+    .mini-card .stacked-fraction { font-size: .78em; }
+    .unit .stacked-fraction { font-size: .82em; }
+
+    .fx {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      pointer-events: none;
+      font-size: 25px;
+      font-weight: 1000;
+      white-space: nowrap;
+      animation: floatOut .85s ease forwards;
+    }
+
+    .fx.ring { width: 22px; height: 22px; border: 4px solid currentColor; border-radius: 50%; }
+    .fx.gold { color: var(--gold); }
+    .fx.heal { color: var(--heal); }
+    .fx.damage { color: var(--damage); }
+    .fx.miss { color: #b2b7c4; }
+    @keyframes floatOut { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.55); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1.65); } }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .controls::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      border-left: 2px dashed #636a7c;
+      transform: translateX(-1px);
+    }
+
+    .player-controls {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 28px auto;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 16px;
+      background: #171b25;
+    }
+
+    .hand-row {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(58px, 1fr) minmax(58px, 1fr) minmax(70px, .86fr) minmax(58px, 1fr) minmax(58px, 1fr);
+      gap: clamp(5px, .7vw, 10px);
+      align-items: stretch;
+    }
+
+    .card, .fire-btn {
+      min-height: 72px;
+      min-width: 44px;
+      border-radius: 14px;
+      touch-action: none;
+      cursor: pointer;
+      color: var(--text);
+      position: relative;
+    }
+
+    .card {
+      background: #252b3a;
+      border: 3px solid #4c546a;
+      font-size: clamp(17px, 2.2vw, 28px);
+      font-weight: 1000;
+      transition: transform .12s ease, border-color .12s ease, opacity .2s ease;
+    }
+
+    .player-controls.a .card { --player: var(--a); }
+    .player-controls.b .card { --player: var(--b); }
+    .card.selected { transform: translateY(-9px); border-color: var(--player); box-shadow: 0 0 20px color-mix(in srgb, var(--player), transparent 50%); }
+    .card.empty { opacity: .2; cursor: default; }
+    .card .kind { position: absolute; right: 6px; bottom: 3px; color: #aab0c1; font-size: 10px; font-weight: 800; }
+
+    .fire-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 5px; }
+    .fire-btn { --fire-glow: #dfe3ef; overflow: hidden; border: 2px solid #4e576d; background: #30384a; font-weight: 950; font-size: 13px; padding: 4px; transition: transform .12s ease, filter .12s ease, opacity .12s ease, background .12s ease; }
+    .player-controls.a .fire-btn { border-color: var(--a); }
+    .player-controls.b .fire-btn { border-color: var(--b); }
+    .player-controls.a .fire-btn { --fire-glow: var(--a); }
+    .player-controls.b .fire-btn { --fire-glow: var(--b); }
+    .fire-btn.intercept-ready { --fire-glow: var(--gold); color: #251e00; background: var(--gold); border-color: #fff1a4; animation: firePulse .7s infinite alternate; }
+    .fire-btn.blocked { color: #858b98; background: #242832; border-color: #555b68; filter: grayscale(1); opacity: .62; animation: none; box-shadow: none; }
+    .fire-btn.fire-success { animation: fireSuccess .38s ease; }
+    .fire-btn.fire-success::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--fire-glow);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: fireBurst .42s ease-out forwards;
+    }
+    @keyframes firePulse { to { box-shadow: 0 0 16px #ffd54a99; } }
+    @keyframes fireSuccess { 35% { transform: scale(.92); filter: brightness(1.5); } }
+    @keyframes fireBurst { from { opacity: 1; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(-50%, -50%) scale(4.2); } }
+
+    .control-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; font-weight: 750; }
+    .slots { letter-spacing: .1em; color: #d7dbea; }
+    .slots.full { color: #ff767b; animation: timerPulse .6s infinite alternate; }
+    .deck-count { font-variant-numeric: tabular-nums; }
+
+    .player-hint {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(3px);
+      pointer-events: none;
+    }
+
+    .player-controls.a .player-hint { color: var(--a-soft); background: #2b2850; border-color: #675eb2; }
+    .player-controls.b .player-hint { color: var(--b-soft); background: #4b2d24; border-color: #a85438; }
+    .player-hint.show { animation: localHint 1.15s ease; }
+    @keyframes localHint { 0%,100% { opacity: 0; transform: translateY(3px); } 12%,78% { opacity: 1; transform: translateY(0); } }
+
+    .result-card { width: min(1120px, 96vw); text-align: center; }
+    .result-card h1 { margin-top: 4px; }
+    .score-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: start; margin: 24px 0; }
+    .score-side { border: 2px solid; border-radius: 18px; padding: 20px; }
+    .score-side.a { border-color: var(--a); }
+    .score-side.b { border-color: var(--b); }
+    .result-player-name { display: block; min-height: 1.5em; font-size: 18px; font-weight: 950; overflow-wrap: anywhere; }
+    .score { display: block; font-size: clamp(44px, 7vw, 78px); font-weight: 1000; line-height: 1; }
+    .versus { color: var(--muted); font-weight: 900; align-self: center; }
+    .player-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 16px; }
+    .metric { background: #11151e; border-radius: 12px; padding: 12px 7px; }
+    .metric strong { display: block; font-size: 20px; }
+    .score-side.a .metric strong { color: var(--a-soft); }
+    .score-side.b .metric strong { color: var(--b-soft); }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .result-actions { display: flex; justify-content: center; gap: 12px; }
+
+    .rules-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: #080a0fdd;
+      backdrop-filter: blur(7px);
+    }
+    .rules-modal.open { display: grid; }
+    .rules-panel {
+      width: min(1040px, 96vw);
+      max-height: min(88vh, 760px);
+      overflow: auto;
+      border: 1px solid #454d62;
+      border-radius: 22px;
+      background: #171b25;
+      box-shadow: 0 28px 90px #000b;
+      padding: clamp(18px, 3vw, 30px);
+      touch-action: pan-y;
+    }
+    .rules-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .rules-header h2 { margin: 0; font-size: clamp(28px, 4vw, 44px); }
+    .rules-list { display: grid; gap: 10px; }
+    .rule-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 14px; font-size: clamp(16px, 2vw, 21px); line-height: 1.45; }
+    .rule-tag { display: grid; place-items: center; min-height: 38px; border-radius: 11px; padding: 5px 8px; color: #151205; background: var(--gold); font-weight: 1000; }
+    .rule-tag.equal { background: var(--heal); }
+    .rule-tag.strip { background: #d99b32; }
+    .rule-tag.neutral { color: #eef0f5; background: #343b4d; }
+    .rule-tag.intercept { color: #ffe57a; background: #765316; }
+    .rule-copy { padding-top: 3px; color: #eef0f5; }
+    .rule-copy strong { color: #fff; }
+    .rules-notes { display: grid; gap: 8px; margin-top: 20px; padding-top: 17px; border-top: 1px solid #363d50; color: #b8bece; font-size: clamp(13px, 1.6vw, 16px); line-height: 1.55; }
+    .rules-notes strong { color: #eef0f5; }
+
+    .portrait-warning { display: none; position: fixed; inset: 0; z-index: 200; background: #11141bf5; place-items: center; text-align: center; padding: 30px; font-size: 24px; font-weight: 900; }
+    .portrait-warning span { display: block; font-size: 50px; margin-bottom: 16px; }
+
+    @media (orientation: portrait) and (max-width: 800px) {
+      .portrait-warning { display: grid; }
+    }
+
+    @media (max-height: 650px) {
+      :root { --battle-height: 39vh; }
+      #gameScreen { gap: 4px; }
+      .topbar { min-height: 44px; }
+      .opponent-strip { min-height: 43px; }
+      .mini-card { height: 32px; }
+      .card, .fire-btn { min-height: 58px; }
+      .control-meta { font-size: 11px; }
+    }
+
+    @media (max-width: 900px) {
+      .settings-grid { grid-template-columns: 1fr; }
+      .rules-strip { grid-template-columns: 1fr; }
+      .rule-row { grid-template-columns: 68px minmax(0, 1fr); }
+      .opponent-strip { padding-inline: 22px; }
+      .controls { gap: 26px; }
+      .player-controls { padding-inline: 2px; }
+      .hand-row { grid-template-columns: repeat(2, minmax(48px, 1fr)) minmax(60px, .9fr) repeat(2, minmax(48px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="setupScreen" class="screen active" aria-label="开局设置">
+      <div class="setup-card">
+        <div class="setup-title-row">
+          <h1>等值交易战</h1>
+          <button id="rulesBtn" class="secondary rules-entry">游戏规则</button>
+        </div>
+        <p class="subtitle">Equivalence Clash · 看懂对手的数，才能守住自己的基地。</p>
+
+        <div class="settings-grid">
+          <div class="setting">
+            <h2>题型</h2>
+            <div class="seg form-grid" id="formChoices">
+              <button class="choice" data-setting="forms" data-value="A">小数 ↔ 分数</button>
+              <button class="choice selected" data-setting="forms" data-value="B">小数 ↔ 百分比</button>
+              <button class="choice" data-setting="forms" data-value="C">分数 ↔ 百分比</button>
+              <button class="choice" data-setting="forms" data-value="D">综合互换</button>
+            </div>
+          </div>
+          <div class="setting">
+            <h2>速度</h2>
+            <div class="seg">
+              <button class="choice selected" data-setting="speed" data-value="14">标准 14 秒</button>
+              <button class="choice" data-setting="speed" data-value="20">慢速 20 秒</button>
+            </div>
+          </div>
+          <div class="setting">
+            <h2>对手手牌</h2>
+            <div class="seg reveal-grid">
+              <button class="choice selected" data-setting="reveal" data-value="false">暗牌</button>
+              <button class="choice" data-setting="reveal" data-value="true">明牌</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rules-strip" aria-label="三条主要规则">
+          <div class="rule-chip">凑成 1 → 金刚反弹<span>0.6 遇上 40%，后出牌的一方获得 1.0 金刚</span></div>
+          <div class="rule-chip">等值 → 抵消回血<span>3/4 遇上 75%，后出牌的一方回复 0.2</span></div>
+          <div class="rule-chip">敌人过中线 → 拦截启动<span>拦截牌过中线就消失，不能借防守偷袭</span></div>
+        </div>
+
+        <div class="setup-actions">
+          <div id="modeNote" class="mode-note">一般模式 · 设置可调整</div>
+          <button id="startBtn" class="primary">开始 120 秒对战</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen" aria-label="游戏主画面">
+      <div id="startCountdown" class="countdown-overlay" aria-live="assertive" aria-label="开局倒数">
+        <div id="countdownNumber" class="countdown-number">3</div>
+      </div>
+      <header class="topbar">
+        <div class="player-status a">
+          <span id="playerNameA" class="player-name">玩家 A</span>
+          <div class="hp-track"><div id="hpFillA" class="hp-fill"></div><div id="hpFeedbackA" class="hp-feedback"></div></div>
+          <span id="hpA" class="hp-number">5.00</span>
+        </div>
+        <div id="timer" class="timer">2:00</div>
+        <div class="player-status b">
+          <span id="playerNameB" class="player-name">玩家 B</span>
+          <div class="hp-track"><div id="hpFillB" class="hp-fill"></div><div id="hpFeedbackB" class="hp-feedback"></div></div>
+          <span id="hpB" class="hp-number">5.00</span>
+        </div>
+      </header>
+
+      <div id="opponentStrip" class="opponent-strip hidden" aria-label="明牌区">
+        <div id="opponentForA" class="mini-hand left"><span class="mini-label">B 的手牌</span></div>
+        <div id="opponentForB" class="mini-hand right"><span class="mini-label">A 的手牌</span></div>
+      </div>
+
+      <div id="battlefield" aria-label="共享双轨战场">
+        <div id="baseA" class="base a">A 基地</div>
+        <div id="lane0" class="lane" data-lane="0" data-label="轨道 1"></div>
+        <div id="lane1" class="lane" data-lane="1" data-label="轨道 2"></div>
+        <div class="midline"><span>中线</span></div>
+        <div id="baseB" class="base b">B 基地</div>
+      </div>
+
+      <div class="controls">
+        <section class="player-controls a" data-player="A">
+          <div class="hand-row">
+            <button class="card" data-player="A" data-slot="0"></button>
+            <button class="card" data-player="A" data-slot="1"></button>
+            <div class="fire-stack">
+              <button class="fire-btn" data-player="A" data-lane="0">轨 1</button>
+              <button class="fire-btn" data-player="A" data-lane="1">轨 2</button>
+            </div>
+            <button class="card" data-player="A" data-slot="2"></button>
+            <button class="card" data-player="A" data-slot="3"></button>
+          </div>
+          <div id="hintA" class="player-hint" role="status" aria-live="polite"></div>
+          <div class="control-meta"><span id="slotsA" class="slots">进攻名额 ●●</span><span id="deckA" class="deck-count">牌库 20</span></div>
+        </section>
+
+        <section class="player-controls b" data-player="B">
+          <div class="hand-row">
+            <button class="card" data-player="B" data-slot="0"></button>
+            <button class="card" data-player="B" data-slot="1"></button>
+            <div class="fire-stack">
+              <button class="fire-btn" data-player="B" data-lane="0">轨 1</button>
+              <button class="fire-btn" data-player="B" data-lane="1">轨 2</button>
+            </div>
+            <button class="card" data-player="B" data-slot="2"></button>
+            <button class="card" data-player="B" data-slot="3"></button>
+          </div>
+          <div id="hintB" class="player-hint" role="status" aria-live="polite"></div>
+          <div class="control-meta"><span id="slotsB" class="slots">进攻名额 ●●</span><span id="deckB" class="deck-count">牌库 20</span></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen" aria-label="对局结算">
+      <div class="result-card">
+        <p class="eyebrow">Match complete</p>
+        <h1 id="resultTitle">对局结束</h1>
+        <p id="resultReason" class="subtitle"></p>
+        <div class="score-grid">
+          <div class="score-side a">
+            <span id="resultNameA" class="result-player-name">玩家 A</span>
+            <strong id="scoreA" class="score">500</strong>
+            <small id="finalHpA">剩余 5.0</small>
+            <div id="metricsA" class="player-metrics"></div>
+          </div>
+          <div class="versus">VS</div>
+          <div class="score-side b">
+            <span id="resultNameB" class="result-player-name">玩家 B</span>
+            <strong id="scoreB" class="score">500</strong>
+            <small id="finalHpB">剩余 5.0</small>
+            <div id="metricsB" class="player-metrics"></div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="rematchBtn" class="primary">同设置再战</button>
+          <button id="settingsBtn" class="secondary">返回设置</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rulesModal" class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="rules-panel">
+      <header class="rules-header">
+        <h2 id="rulesTitle">游戏规则</h2>
+        <button id="rulesCloseBtn" class="secondary">关闭</button>
+      </header>
+      <div class="rules-list">
+        <div class="rule-row">
+          <div class="rule-tag">凑整</div>
+          <div class="rule-copy">两数相加<strong>正好等于 1</strong> → 合体成金色 <strong>1.0 金刚</strong>，掉头 1.5 倍速反冲，撞家造成 1.5 伤害。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag equal">等值</div>
+          <div class="rule-copy">两数<strong>相等（形态可以不同）</strong> → 原地抵消，并回复 <strong>+0.2 血</strong>（上限 5.0，满血时不再回复）。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag strip">削甲</div>
+          <div class="rule-copy">任何一张牌撞上金刚 → 用 <strong>1.0 减去这张牌</strong>，金刚变回普通单位继续前进。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag neutral">进攻</div>
+          <div class="rule-copy">自己在场上的进攻单位<strong>最多 2 个</strong>。没有冷却——位置空出来就能马上再出。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag intercept">拦截</div>
+          <div class="rule-copy">敌方单位越过中线，对应轨道按钮显示<strong>拦截 ×N</strong>。每个来犯单位只给一次拦截机会（打空也算用掉）；拦截牌越过中线即消散。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag neutral">胜负</div>
+          <div class="rule-copy">基地有 <strong>5.0 血</strong>，单位撞家时扣除其数值。120 秒后血量较多者获胜。</div>
+        </div>
+      </div>
+      <div class="rules-notes">
+        <div><strong>卡池：</strong>0.2、0.25、0.3、0.4、0.6、0.7、0.75、0.8。每张牌的形态在抽牌时随机，范围由首页题型决定；一般模式按 <strong>H</strong> 切换明牌／暗牌。</div>
+        <div><strong>单人测试快捷键：</strong>A 选牌 <strong>1 2 3 4</strong>、发射 <strong>Q W</strong>　｜　B 选牌 <strong>7 8 9 0</strong>、发射 <strong>I O</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="portrait-warning"><div><span>↻</span>请将设备转为横屏<br><small>双人对战需要左右独立操作区</small></div></div>
+
+  <script>
+    'use strict';
+
+    const CONFIG = Object.freeze({
+      UNIT_CAP: 2,
+      CROSS_SEC: { standard: 14, slow: 20 },
+      HP: 5000,
+      GOLD_DMG: 1500,
+      CANCEL_HEAL: 200,
+      LANES: 2,
+      HAND: 4,
+      INPUT_DEBOUNCE_MS: 250,
+      ROUND_SEC: 120,
+      DRAW_DELAY_MS: 300,
+      UNIT_START: 0.035,
+      UNIT_END: 0.965,
+      MIDLINE: 0.5,
+      GOLD_SPEED: 1.5,
+      MIN_GAP_UNIT_WIDTHS: 1.06
+    });
+
+    const VALUES = Object.freeze([200, 250, 300, 400, 600, 700, 750, 800]);
+    const LABELS = Object.freeze({
+      200: { fraction: '1/5', decimal: '0.2', percent: '20%' },
+      250: { fraction: '1/4', decimal: '0.25', percent: '25%' },
+      300: { fraction: '3/10', decimal: '0.3', percent: '30%' },
+      400: { fraction: '2/5', decimal: '0.4', percent: '40%' },
+      600: { fraction: '3/5', decimal: '0.6', percent: '60%' },
+      700: { fraction: '7/10', decimal: '0.7', percent: '70%' },
+      750: { fraction: '3/4', decimal: '0.75', percent: '75%' },
+      800: { fraction: '4/5', decimal: '0.8', percent: '80%' },
+      1000: { fraction: '1', decimal: '1.0', percent: '100%' }
+    });
+    const FORM_SETS = Object.freeze({
+      A: ['decimal', 'fraction'],
+      B: ['decimal', 'percent'],
+      C: ['fraction', 'percent'],
+      D: ['fraction', 'decimal', 'percent']
+    });
+    const FORM_NAMES = Object.freeze({ fraction: '分数', decimal: '小数', percent: '百分比' });
+
+    const query = new URLSearchParams(location.search);
+    const isTournament = query.get('mode') === 'tournament';
+    const firstQuery = keys => keys.map(key => query.get(key)?.trim()).find(Boolean);
+    const PLAYER_NAMES = Object.freeze({
+      A: firstQuery(['playerA', 'playerAName', 'nameA', 'player1', 'player1Name', 'p1']) || '玩家 A',
+      B: firstQuery(['playerB', 'playerBName', 'nameB', 'player2', 'player2Name', 'p2']) || '玩家 B'
+    });
+    const settings = { forms: isTournament ? 'D' : 'B', speed: '14', reveal: false };
+
+    let game = null;
+    let rafId = 0;
+    let audio = null;
+    let unitSerial = 0;
+    const hintTimers = { A: 0, B: 0 };
+    const hpFeedbackTimers = { A: 0, B: 0 };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const other = p => p === 'A' ? 'B' : 'A';
+    const direction = p => p === 'A' ? 1 : -1;
+    const playerStart = p => p === 'A' ? CONFIG.UNIT_START : CONFIG.UNIT_END;
+    const nowMs = () => performance.now();
+
+    function shuffle(source) {
+      const a = [...source];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randomFrom(items) { return items[Math.floor(Math.random() * items.length)]; }
+    function formLabel(card) { return card ? LABELS[card.value][card.form] : ''; }
+    function formLabelHtml(card) {
+      const label = formLabel(card);
+      if (!card || card.form !== 'fraction') return label;
+      const [numerator, denominator] = label.split('/');
+      return `<span class="stacked-fraction"><span class="numerator">${numerator}</span><span class="denominator">${denominator}</span></span>`;
+    }
+    function hpLabel(value) { return (value / 1000).toFixed(2); }
+    function damageLabel(value) { return (value / 1000).toFixed(value % 100 === 0 ? 1 : 2); }
+
+    function buildDeck() {
+      return shuffle(VALUES.flatMap(value => [value, value, value]));
+    }
+
+    function newStats() {
+      return {
+        bounce: 0, cancel: 0, heal: 0, strip: 0,
+        interceptShots: 0, interceptSuccess: 0, totalShots: 0, misses: 0,
+        responseTotal: 0, responseCount: 0,
+        punishedBounce: 0, successfulHits: 0, crossFormHits: 0,
+        damageDealt: 0, damageTaken: 0
+      };
+    }
+
+    function newPlayer(id) {
+      return {
+        id,
+        hp: CONFIG.HP,
+        hand: Array(CONFIG.HAND).fill(null),
+        deck: buildDeck(),
+        discard: [],
+        selected: null,
+        drawQueue: [],
+        lastInputs: new Map(),
+        stats: newStats()
+      };
+    }
+
+    function drawCard(player, slot) {
+      if (player.deck.length === 0) {
+        player.deck = shuffle(player.discard);
+        player.discard = [];
+      }
+      const value = player.deck.pop();
+      if (value === undefined) return;
+      const form = randomFrom(FORM_SETS[settings.forms]);
+      player.hand[slot] = { value, form };
+    }
+
+    function showScreen(id) {
+      $$('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+    }
+
+    function renderPlayerNames() {
+      for (const id of ['A', 'B']) {
+        $('#playerName' + id).textContent = PLAYER_NAMES[id];
+        $('#resultName' + id).textContent = PLAYER_NAMES[id];
+      }
+    }
+
+    function initSettings() {
+      $('#modeNote').textContent = isTournament
+        ? '锦标赛模式 · 14 秒 / 综合 / 暗牌已锁定'
+        : '一般模式 · 设置可调整';
+
+      if (isTournament) {
+        settings.forms = 'D';
+        settings.speed = '14';
+        settings.reveal = false;
+      }
+
+      $$('.choice').forEach(btn => {
+        const key = btn.dataset.setting;
+        const raw = btn.dataset.value;
+        const value = key === 'reveal' ? raw === 'true' : raw;
+        btn.classList.toggle('selected', settings[key] === value);
+        btn.disabled = isTournament;
+      });
+    }
+
+    function applySetting(e) {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      const key = btn.dataset.setting;
+      const value = key === 'reveal' ? btn.dataset.value === 'true' : btn.dataset.value;
+      settings[key] = value;
+      $$(`.choice[data-setting="${key}"]`).forEach(item => item.classList.toggle('selected', item === btn));
+    }
+
+    function setRulesOpen(open) {
+      $('#rulesModal').classList.toggle('open', open);
+      if (open) $('#rulesCloseBtn').focus();
+      else $('#rulesBtn').focus();
+    }
+
+    function resetGame() {
+      cancelAnimationFrame(rafId);
+      $$('.unit, .fx', $('#battlefield')).forEach(el => el.remove());
+      for (const id of ['A', 'B']) {
+        clearTimeout(hintTimers[id]);
+        clearTimeout(hpFeedbackTimers[id]);
+        $('#hint' + id).classList.remove('show');
+        $('#hint' + id).textContent = '';
+        $('#hpFeedback' + id).className = 'hp-feedback';
+        $('#hpFeedback' + id).textContent = '';
+      }
+      $('#startCountdown').classList.add('active');
+      $('#countdownNumber').textContent = '3';
+      $('#lane0').classList.remove('gold-active');
+      $('#lane1').classList.remove('gold-active');
+      const start = nowMs();
+      game = {
+        running: true,
+        ended: false,
+        tournamentSent: false,
+        phase: 'countdown',
+        countdownStart: start,
+        lastStartCountdown: null,
+        lastEndCountdown: null,
+        start,
+        lastFrame: start,
+        remaining: CONFIG.ROUND_SEC,
+        players: { A: newPlayer('A'), B: newPlayer('B') },
+        units: [],
+        passedPairs: new Set()
+      };
+      for (const p of Object.values(game.players)) {
+        for (let i = 0; i < CONFIG.HAND; i++) drawCard(p, i);
+      }
+      renderAll();
+      showScreen('gameScreen');
+      ensureAudio();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function inputAllowed(player, key) {
+      const t = nowMs();
+      const previous = player.lastInputs.get(key) ?? -Infinity;
+      if (t - previous < CONFIG.INPUT_DEBOUNCE_MS) return false;
+      player.lastInputs.set(key, t);
+      return true;
+    }
+
+    function handleCard(e) {
+      e.preventDefault();
+      if (!game?.running || game.phase !== 'playing') return;
+      const btn = e.currentTarget;
+      const player = game.players[btn.dataset.player];
+      const slot = Number(btn.dataset.slot);
+      if (!player.hand[slot] || !inputAllowed(player, `card:${slot}`)) return;
+      player.selected = player.selected === slot ? null : slot;
+      renderControls(player.id);
+      playTone('select');
+    }
+
+    function activeThreats(playerId, lane = null) {
+      return game.units
+        .filter(u => u.owner !== playerId && u.crossedMid && !u.interceptionUsed && !u.removed && u.kind !== 'intercept' && (lane === null || u.lane === lane))
+        .sort((a, b) => a.crossedAt - b.crossedAt);
+    }
+
+    function attackCount(playerId) {
+      return game.units.filter(u => !u.removed && u.owner === playerId && u.kind === 'attack').length;
+    }
+
+    function handleFire(e) {
+      e.preventDefault();
+      if (!game?.running || game.phase !== 'playing') return;
+      const btn = e.currentTarget;
+      const playerId = btn.dataset.player;
+      const player = game.players[playerId];
+      const lane = Number(btn.dataset.lane);
+      if (!inputAllowed(player, `fire:${lane}`)) return;
+      if (player.selected === null || !player.hand[player.selected]) {
+        showPlayerHint(playerId, '先选一张牌');
+        playTone('blocked');
+        return;
+      }
+
+      const threats = activeThreats(playerId, lane);
+      const isIntercept = threats.length > 0;
+      if (!isIntercept && attackCount(playerId) >= CONFIG.UNIT_CAP) {
+        showPlayerHint(playerId, '进攻名额已满');
+        playTone('blocked');
+        return;
+      }
+
+      const card = player.hand[player.selected];
+      const slot = player.selected;
+      player.hand[slot] = null;
+      player.selected = null;
+      player.discard.push(card.value);
+      player.drawQueue.push({ slot, readyAt: nowMs() + CONFIG.DRAW_DELAY_MS });
+
+      if (isIntercept) {
+        threats[0].interceptionUsed = true;
+        player.stats.interceptShots++;
+      }
+      player.stats.totalShots++;
+      spawnUnit({ owner: playerId, lane, card, kind: isIntercept ? 'intercept' : 'attack' });
+      playTone('launch');
+      renderControls(playerId);
+      showFireFeedback(btn);
+    }
+
+    function showFireFeedback(btn) {
+      btn.classList.remove('fire-success');
+      void btn.offsetWidth;
+      btn.classList.add('fire-success');
+      setTimeout(() => btn.classList.remove('fire-success'), 430);
+    }
+
+    function spawnUnit({ owner, lane, card, kind, x = playerStart(owner), born = nowMs() }) {
+      const unit = {
+        id: `u${++unitSerial}`,
+        owner,
+        lane,
+        value: card.value,
+        form: card.form,
+        kind,
+        x,
+        dir: direction(owner),
+        born,
+        crossedMid: false,
+        crossedAt: 0,
+        interceptionUsed: false,
+        removed: false,
+        element: null
+      };
+      const el = document.createElement('div');
+      el.className = `unit ${owner.toLowerCase()} ${kind} ${unit.dir > 0 ? 'dir-right' : 'dir-left'}`;
+      el.dataset.unitId = unit.id;
+      el.innerHTML = `<span class="dir">${unit.dir > 0 ? '▶' : '◀'}</span><span class="value">${formLabelHtml(card)}</span>`;
+      $('#lane' + lane).appendChild(el);
+      unit.element = el;
+      game.units.push(unit);
+      positionUnit(unit);
+      return unit;
+    }
+
+    function frame(t) {
+      if (!game?.running) return;
+
+      if (game.phase === 'countdown') {
+        const elapsed = t - game.countdownStart;
+        if (elapsed < 3000) {
+          const value = 3 - Math.floor(elapsed / 1000);
+          if (value !== game.lastStartCountdown) {
+            game.lastStartCountdown = value;
+            showStartCountdown(value);
+          }
+          game.lastFrame = t;
+          rafId = requestAnimationFrame(frame);
+          return;
+        }
+        game.phase = 'playing';
+        game.start = t;
+        game.lastFrame = t;
+        game.remaining = CONFIG.ROUND_SEC;
+        $('#startCountdown').classList.remove('active');
+        renderLiveState();
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+
+      const dt = Math.min(.05, (t - game.lastFrame) / 1000);
+      game.lastFrame = t;
+      game.remaining = Math.max(0, CONFIG.ROUND_SEC - (t - game.start) / 1000);
+      const endCount = Math.ceil(game.remaining);
+      if (endCount >= 1 && endCount <= 3 && endCount !== game.lastEndCountdown) {
+        game.lastEndCountdown = endCount;
+        playEndCountdownTone(endCount);
+      }
+      processDraws(t);
+      moveUnits(dt, t);
+      resolveCollisions(t);
+      removeMarkedUnits();
+      renderLiveState();
+      if (game.players.A.hp <= 0 || game.players.B.hp <= 0) endGame('基地被攻破');
+      else if (game.remaining <= 0) endGame('时间到');
+      else rafId = requestAnimationFrame(frame);
+    }
+
+    function showStartCountdown(value) {
+      const el = $('#countdownNumber');
+      el.textContent = value;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+      tone(value === 1 ? 784 : value === 2 ? 622 : 494, .22, 'sine', .065);
+    }
+
+    function playEndCountdownTone(value) {
+      tone(value === 1 ? 988 : value === 2 ? 784 : 659, .18, 'square', .045);
+    }
+
+    function processDraws(t) {
+      for (const player of Object.values(game.players)) {
+        const ready = player.drawQueue.filter(item => item.readyAt <= t);
+        player.drawQueue = player.drawQueue.filter(item => item.readyAt > t);
+        if (ready.length) {
+          ready.forEach(item => drawCard(player, item.slot));
+          renderControls(player.id);
+        }
+      }
+    }
+
+    function moveUnits(dt, t) {
+      const span = CONFIG.UNIT_END - CONFIG.UNIT_START;
+      const baseSpeed = span / Number(settings.speed);
+      for (const unit of game.units) {
+        if (unit.removed) continue;
+        const multiplier = unit.kind === 'gold' ? CONFIG.GOLD_SPEED : 1;
+        unit.x += unit.dir * baseSpeed * multiplier * dt;
+
+        if (unit.kind === 'intercept') {
+          const passed = unit.dir > 0 ? unit.x >= CONFIG.MIDLINE : unit.x <= CONFIG.MIDLINE;
+          if (passed) {
+            unit.x = CONFIG.MIDLINE;
+            unit.removed = true;
+            game.players[unit.owner].stats.misses++;
+            fx(unit.lane, unit.x, 'miss', '拦截落空');
+            playTone('miss');
+          }
+          continue;
+        }
+
+        if (!unit.crossedMid) {
+          const crossed = unit.dir > 0 ? unit.x >= CONFIG.MIDLINE : unit.x <= CONFIG.MIDLINE;
+          if (crossed) {
+            unit.crossedMid = true;
+            unit.crossedAt = t;
+            renderControls(other(unit.owner));
+          }
+        }
+
+        const reached = unit.dir > 0 ? unit.x >= CONFIG.UNIT_END : unit.x <= CONFIG.UNIT_START;
+        if (reached) hitBase(unit);
+      }
+      enforceSpacing();
+      game.units.forEach(positionUnit);
+    }
+
+    function enforceSpacing() {
+      const fieldWidth = Math.max(1, $('#battlefield').clientWidth);
+      const unitWidth = clamp(fieldWidth * .066, 58, 94);
+      const minGap = unitWidth * CONFIG.MIN_GAP_UNIT_WIDTHS / fieldWidth;
+      for (let lane = 0; lane < CONFIG.LANES; lane++) {
+        for (const owner of ['A', 'B']) {
+          const list = game.units.filter(u => !u.removed && u.lane === lane && u.owner === owner)
+            .sort((a, b) => owner === 'A' ? b.x - a.x : a.x - b.x);
+          for (let i = 1; i < list.length; i++) {
+            if (owner === 'A') list[i].x = Math.min(list[i].x, list[i - 1].x - minGap);
+            else list[i].x = Math.max(list[i].x, list[i - 1].x + minGap);
+          }
+        }
+      }
+    }
+
+    function hitBase(unit) {
+      const targetId = other(unit.owner);
+      const target = game.players[targetId];
+      const damage = unit.kind === 'gold' ? CONFIG.GOLD_DMG : unit.value;
+      target.hp = clamp(target.hp - damage, 0, CONFIG.HP);
+      game.players[unit.owner].stats.damageDealt += damage;
+      target.stats.damageTaken += damage;
+      unit.removed = true;
+      const targetX = targetId === 'A' ? .03 : .97;
+      fx(unit.lane, targetX, 'damage', `−${damageLabel(damage)}`);
+      const base = $('#base' + targetId);
+      base.classList.remove('hit');
+      void base.offsetWidth;
+      base.classList.add('hit');
+      playTone('damage');
+    }
+
+    function resolveCollisions(t) {
+      const fieldWidth = Math.max(1, $('#battlefield').clientWidth);
+      const threshold = clamp(fieldWidth * .066, 58, 94) * .84 / fieldWidth;
+      for (let lane = 0; lane < CONFIG.LANES; lane++) {
+        const left = game.units.filter(u => !u.removed && u.lane === lane && u.dir > 0);
+        const right = game.units.filter(u => !u.removed && u.lane === lane && u.dir < 0);
+        for (const a of left) {
+          for (const b of right) {
+            if (a.removed || b.removed) continue;
+            const key = [a.id, b.id].sort().join('|');
+            if (Math.abs(a.x - b.x) > threshold) continue;
+            if (game.passedPairs.has(key)) continue;
+            if (!resolvePair(a, b, t)) game.passedPairs.add(key);
+          }
+        }
+      }
+    }
+
+    function resolvePair(a, b, t) {
+      const x = (a.x + b.x) / 2;
+      const lane = a.lane;
+      const hasGold = a.kind === 'gold' || b.kind === 'gold';
+
+      if (!hasGold && a.value + b.value === 1000) {
+        const later = a.born > b.born ? a : b;
+        const earlier = later === a ? b : a;
+        a.removed = true;
+        b.removed = true;
+        game.players[later.owner].stats.bounce++;
+        game.players[earlier.owner].stats.punishedBounce++;
+        recordSuccessfulHit(a, b, later, earlier);
+        fx(lane, x, 'gold', '1.0 金刚！');
+        playTone('gold');
+        spawnGold(later.owner, lane, x, t + .01);
+        return true;
+      }
+
+      if (!hasGold && a.value === b.value) {
+        const later = a.born > b.born ? a : b;
+        const earlier = later === a ? b : a;
+        a.removed = true;
+        b.removed = true;
+        const player = game.players[later.owner];
+        const before = player.hp;
+        player.hp = clamp(player.hp + CONFIG.CANCEL_HEAL, 0, CONFIG.HP);
+        const healed = player.hp - before;
+        player.stats.cancel++;
+        player.stats.heal += healed;
+        recordSuccessfulHit(a, b, later, earlier);
+        showHpFeedback(later.owner, healed ? '+0.2' : '已满', healed === 0);
+        playTone('heal');
+        return true;
+      }
+
+      if (hasGold && !(a.kind === 'gold' && b.kind === 'gold')) {
+        const gold = a.kind === 'gold' ? a : b;
+        const normal = gold === a ? b : a;
+        normal.removed = true;
+        gold.kind = 'attack';
+        gold.value = 1000 - normal.value;
+        gold.form = randomFrom(FORM_SETS[settings.forms]);
+        gold.element.classList.remove('gold');
+        gold.element.classList.add(gold.owner.toLowerCase());
+        gold.element.innerHTML = `<span class="dir">${gold.dir > 0 ? '▶' : '◀'}</span><span class="value">${formLabelHtml({ value: gold.value, form: gold.form })}</span>`;
+        const defenderStats = game.players[normal.owner].stats;
+        defenderStats.strip++;
+        if (normal.kind === 'intercept') defenderStats.interceptSuccess++;
+        defenderStats.responseTotal += Math.max(0, (normal.born - gold.born) / 1000);
+        defenderStats.responseCount++;
+        fx(lane, x, 'damage', `削甲 → ${LABELS[gold.value][gold.form]}`);
+        playTone('strip');
+        return true;
+      }
+
+      return false;
+    }
+
+    function recordSuccessfulHit(a, b, later, earlier) {
+      const playerStats = game.players[later.owner].stats;
+      playerStats.successfulHits++;
+      if (later.kind === 'intercept') playerStats.interceptSuccess++;
+      if (a.form !== b.form) playerStats.crossFormHits++;
+      const response = Math.max(0, (later.born - earlier.born) / 1000);
+      playerStats.responseTotal += response;
+      playerStats.responseCount++;
+    }
+
+    function spawnGold(owner, lane, x, born) {
+      const unit = spawnUnit({ owner, lane, card: { value: 1000, form: 'decimal' }, kind: 'gold', x, born });
+      unit.element.classList.remove(owner.toLowerCase());
+      unit.element.classList.add('gold');
+      unit.form = 'gold';
+      unit.crossedMid = owner === 'A' ? x >= CONFIG.MIDLINE : x <= CONFIG.MIDLINE;
+      if (unit.crossedMid) unit.crossedAt = nowMs();
+      return unit;
+    }
+
+    function positionUnit(unit) {
+      if (!unit.element || unit.removed) return;
+      unit.element.style.left = `${unit.x * 100}%`;
+    }
+
+    function removeMarkedUnits() {
+      const removedIds = new Set(game.units.filter(u => u.removed).map(u => u.id));
+      game.units.filter(u => u.removed).forEach(u => u.element?.remove());
+      game.units = game.units.filter(u => !u.removed);
+      if (removedIds.size) {
+        for (const key of [...game.passedPairs]) {
+          if (key.split('|').some(id => removedIds.has(id))) game.passedPairs.delete(key);
+        }
+        renderControls('A');
+        renderControls('B');
+      }
+    }
+
+    function fx(lane, x, type, text) {
+      const el = document.createElement('div');
+      el.className = `fx ${type}`;
+      el.textContent = text;
+      el.style.left = `${x * 100}%`;
+      el.style.top = lane === 0 ? '27%' : '77%';
+      $('#battlefield').appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    function renderAll() {
+      $('#opponentStrip').classList.toggle('hidden', !settings.reveal);
+      renderLiveState();
+      renderControls('A');
+      renderControls('B');
+    }
+
+    function renderLiveState() {
+      for (const id of ['A', 'B']) {
+        const hp = game.players[id].hp;
+        $('#hp' + id).textContent = hpLabel(hp);
+        $('#hpFill' + id).style.width = `${hp / CONFIG.HP * 100}%`;
+      }
+      const seconds = Math.ceil(Math.min(CONFIG.ROUND_SEC, game.remaining));
+      $('#timer').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      $('#timer').classList.toggle('urgent', seconds <= 10);
+      for (let lane = 0; lane < CONFIG.LANES; lane++) {
+        $('#lane' + lane).classList.toggle('gold-active', game.units.some(u => u.lane === lane && u.kind === 'gold'));
+      }
+      if (settings.reveal) renderOpponentHands();
+    }
+
+    function renderControls(playerId) {
+      if (!game) return;
+      const player = game.players[playerId];
+      $$(`.card[data-player="${playerId}"]`).forEach(btn => {
+        const slot = Number(btn.dataset.slot);
+        const card = player.hand[slot];
+        btn.classList.toggle('empty', !card);
+        btn.classList.toggle('selected', player.selected === slot);
+        btn.disabled = !card;
+        btn.innerHTML = card ? `<span>${formLabelHtml(card)}</span><span class="kind">${FORM_NAMES[card.form]}</span>` : '';
+        if (card) btn.setAttribute('aria-label', `${formLabel(card)} ${FORM_NAMES[card.form]}`);
+        else btn.removeAttribute('aria-label');
+      });
+
+      const attacks = attackCount(playerId);
+      $$(`.fire-btn[data-player="${playerId}"]`).forEach(btn => {
+        const laneIndex = Number(btn.dataset.lane);
+        const laneThreats = activeThreats(playerId, laneIndex);
+        const canUse = laneThreats.length > 0 || attacks < CONFIG.UNIT_CAP;
+        btn.classList.toggle('intercept-ready', laneThreats.length > 0);
+        btn.classList.toggle('blocked', !canUse);
+        const laneNumber = laneIndex + 1;
+        btn.textContent = laneThreats.length ? `拦截 ×${laneThreats.length} · 轨${laneNumber}` : `发射 · 轨${laneNumber}`;
+      });
+
+      const slotEl = $('#slots' + playerId);
+      const open = Math.max(0, CONFIG.UNIT_CAP - attacks);
+      slotEl.textContent = `进攻名额 ${'●'.repeat(open)}${'○'.repeat(attacks)}`;
+      slotEl.classList.toggle('full', open === 0);
+      $('#deck' + playerId).textContent = `牌库 ${player.deck.length}`;
+    }
+
+    function renderOpponentHands() {
+      const configs = [
+        { el: $('#opponentForA'), label: 'B 的手牌', player: game.players.B },
+        { el: $('#opponentForB'), label: 'A 的手牌', player: game.players.A }
+      ];
+      for (const item of configs) {
+        item.el.innerHTML = `<span class="mini-label">${item.label}</span>` + item.player.hand.map(card => `<span class="mini-card">${formLabelHtml(card)}</span>`).join('');
+      }
+    }
+
+    function endGame(reason) {
+      if (!game || game.ended) return;
+      game.running = false;
+      game.ended = true;
+      cancelAnimationFrame(rafId);
+      $('#startCountdown').classList.remove('active');
+      const hpA = game.players.A.hp;
+      const hpB = game.players.B.hp;
+      const scoreA = Math.round((5000 + hpA - hpB) / 10);
+      const scoreB = 1000 - scoreA;
+      const winner = hpA === hpB ? null : hpA > hpB ? 'A' : 'B';
+      $('#resultTitle').textContent = winner ? `${PLAYER_NAMES[winner]} 获胜！` : '平手！';
+      $('#resultReason').textContent = `${reason} · 双方分数合计 1000`;
+      $('#scoreA').textContent = scoreA;
+      $('#scoreB').textContent = scoreB;
+      $('#finalHpA').textContent = `剩余 ${hpLabel(hpA)}`;
+      $('#finalHpB').textContent = `剩余 ${hpLabel(hpB)}`;
+      renderMetrics('A');
+      renderMetrics('B');
+      showScreen('resultScreen');
+      playTone(winner ? 'win' : 'heal');
+
+      if (isTournament && !game.tournamentSent) {
+        game.tournamentSent = true;
+        window.parent.postMessage({
+          type: 'tournamentMatchEnd',
+          scoreFormat: 'higherWins',
+          players: [
+            { side: 'A', score: scoreA },
+            { side: 'B', score: scoreB }
+          ]
+        }, '*');
+      }
+    }
+
+    function renderMetrics(playerId) {
+      const m = game.players[playerId].stats;
+      const response = m.responseCount ? (m.responseTotal / m.responseCount).toFixed(1) + 's' : '—';
+      const items = [
+        [m.bounce, '凑整反弹'],
+        [`${m.cancel} / ${(m.heal / 1000).toFixed(1)}`, '等值 / 回血'],
+        [m.strip, '削甲成功'],
+        [m.interceptSuccess, '拦截成功'],
+        [m.misses, '拦截落空'],
+        [response, '平均应对'],
+        [m.punishedBounce, '被直接反弹'],
+        [m.crossFormHits, '跨形态命中']
+      ];
+      $('#metrics' + playerId).innerHTML = items.map(([value, label]) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join('');
+    }
+
+    function showPlayerHint(playerId, text) {
+      const el = $('#hint' + playerId);
+      el.textContent = text;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      clearTimeout(hintTimers[playerId]);
+      hintTimers[playerId] = setTimeout(() => el.classList.remove('show'), 1200);
+    }
+
+    function showHpFeedback(playerId, text, isFull) {
+      const el = $('#hpFeedback' + playerId);
+      el.textContent = text;
+      el.className = `hp-feedback${isFull ? ' full' : ''}`;
+      void el.offsetWidth;
+      el.classList.add('show');
+      clearTimeout(hpFeedbackTimers[playerId]);
+      hpFeedbackTimers[playerId] = setTimeout(() => {
+        el.className = 'hp-feedback';
+      }, 1050);
+    }
+
+    function ensureAudio() {
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+    }
+
+    function tone(freq, duration, type = 'sine', gain = .045, delay = 0, endFreq = null) {
+      if (!audio) return;
+      const start = audio.currentTime + delay;
+      const osc = audio.createOscillator();
+      const amp = audio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+      amp.gain.setValueAtTime(.001, start);
+      amp.gain.exponentialRampToValueAtTime(gain, start + .015);
+      amp.gain.exponentialRampToValueAtTime(.001, start + duration);
+      osc.connect(amp).connect(audio.destination);
+      osc.start(start);
+      osc.stop(start + duration + .02);
+    }
+
+    function playTone(kind) {
+      ensureAudio();
+      if (kind === 'gold') { tone(523, .16, 'sine', .06); tone(784, .16, 'sine', .06, .12); tone(1046, .22, 'sine', .06, .24); }
+      else if (kind === 'heal') { tone(180, .12, 'square', .025); tone(420, .22, 'sine', .04, .08, 650); }
+      else if (kind === 'strip') { tone(1100, .22, 'sawtooth', .035, 0, 170); }
+      else if (kind === 'damage') { tone(140, .22, 'sawtooth', .04, 0, 70); }
+      else if (kind === 'miss') { tone(120, .12, 'square', .025); }
+      else if (kind === 'blocked') { tone(95, .08, 'square', .02); }
+      else if (kind === 'launch') { tone(240, .07, 'triangle', .025, 0, 410); }
+      else if (kind === 'select') { tone(480, .045, 'sine', .018); }
+      else if (kind === 'win') { tone(392, .18, 'sine', .05); tone(523, .18, 'sine', .05, .15); tone(659, .3, 'sine', .05, .3); }
+    }
+
+    function triggerGameControl(selector) {
+      const control = $(selector);
+      if (!control || control.disabled) return;
+      control.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', isPrimary: true }));
+    }
+
+    function handleKeyboard(e) {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+      const key = e.key.toLowerCase();
+
+      if ($('#rulesModal').classList.contains('open')) {
+        if (key === 'escape') setRulesOpen(false);
+        return;
+      }
+
+      if (key === 'h' && game?.running && game.phase === 'playing' && !isTournament) {
+        e.preventDefault();
+        settings.reveal = !settings.reveal;
+        $('#opponentStrip').classList.toggle('hidden', !settings.reveal);
+        if (settings.reveal) renderOpponentHands();
+        showPlayerHint('A', settings.reveal ? '明牌已开启' : '暗牌已开启');
+        showPlayerHint('B', settings.reveal ? '明牌已开启' : '暗牌已开启');
+        playTone('select');
+        return;
+      }
+
+      if (!game?.running || game.phase !== 'playing') return;
+      const cardKeys = {
+        '1': ['A', 0], '2': ['A', 1], '3': ['A', 2], '4': ['A', 3],
+        '7': ['B', 0], '8': ['B', 1], '9': ['B', 2], '0': ['B', 3]
+      };
+      const fireKeys = { q: ['A', 0], w: ['A', 1], i: ['B', 0], o: ['B', 1] };
+      if (cardKeys[key]) {
+        e.preventDefault();
+        const [player, slot] = cardKeys[key];
+        triggerGameControl(`.card[data-player="${player}"][data-slot="${slot}"]`);
+      } else if (fireKeys[key]) {
+        e.preventDefault();
+        const [player, lane] = fireKeys[key];
+        triggerGameControl(`.fire-btn[data-player="${player}"][data-lane="${lane}"]`);
+      }
+    }
+
+    $$('.choice').forEach(btn => btn.addEventListener('click', applySetting));
+    $$('.card').forEach(btn => btn.addEventListener('pointerdown', handleCard));
+    $$('.fire-btn').forEach(btn => btn.addEventListener('pointerdown', handleFire));
+    $('#startBtn').addEventListener('click', resetGame);
+    $('#rematchBtn').addEventListener('click', resetGame);
+    $('#settingsBtn').addEventListener('click', () => { showScreen('setupScreen'); initSettings(); });
+    $('#rulesBtn').addEventListener('click', () => setRulesOpen(true));
+    $('#rulesCloseBtn').addEventListener('click', () => setRulesOpen(false));
+    $('#rulesModal').addEventListener('click', e => { if (e.target === e.currentTarget) setRulesOpen(false); });
+    document.addEventListener('keydown', handleKeyboard);
+    window.addEventListener('resize', () => game?.units.forEach(positionUnit));
+    renderPlayerNames();
+    initSettings();
+  </script>
+</body>
+</html>
