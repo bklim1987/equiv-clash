@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>等值交易战 · Equivalence Clash</title>
+  <meta name="description" content="双人分数、小数与百分比等值对战游戏。看懂对手的数，守住基地，发动反击！">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="等值交易战 · Equivalence Clash">
+  <meta property="og:description" content="看懂对手的数，守住基地，发动反击！">
+  <meta property="og:image" content="https://img.bklim.app/equivclash-thumbnail.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1254">
+  <meta property="og:image:height" content="1254">
+  <meta property="og:image:alt" content="等值交易战：3/4 与 75% 的双人数学对战">
   <style>
     :root {
       color-scheme: dark;
@@ -58,6 +68,30 @@
       touch-action: pan-y;
     }
 
+    #setupScreen {
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 12% 18%, #55d8ff 0 3%, transparent 3.2%),
+        radial-gradient(circle at 86% 12%, #ffd866 0 4.5%, transparent 4.7%),
+        radial-gradient(circle at 92% 82%, #ff7f8f 0 5%, transparent 5.2%),
+        linear-gradient(145deg, #564bd8 0%, #297ed8 48%, #18aebc 100%);
+    }
+
+    #setupScreen::before,
+    #setupScreen::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 260px;
+      height: 260px;
+      border: 28px solid #ffffff20;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    #setupScreen::before { left: -105px; bottom: -90px; }
+    #setupScreen::after { right: -95px; top: 100px; width: 190px; height: 190px; }
+
     .setup-card, .result-card {
       width: min(900px, 96vw);
       background: rgba(24, 28, 38, .96);
@@ -65,6 +99,26 @@
       border-radius: 26px;
       box-shadow: 0 30px 90px #0009;
       padding: clamp(22px, 3vw, 38px);
+    }
+
+    .setup-card {
+      position: relative;
+      width: min(1120px, 96vw);
+      overflow: hidden;
+      color: #1d2953;
+      background: #fff8e9;
+      border: 4px solid #fff;
+      border-radius: 32px;
+      box-shadow: 0 15px 0 #17275d, 0 34px 90px #07153388;
+      padding: clamp(20px, 2.4vw, 30px);
+    }
+
+    .setup-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 11px;
+      background: linear-gradient(90deg, #7759df 0 33%, #ffd34e 33% 66%, #ff735f 66%);
     }
 
     .eyebrow {
@@ -78,23 +132,164 @@
 
     h1 { margin: 0; font-size: clamp(34px, 5vw, 62px); line-height: 1; }
     .subtitle { color: var(--muted); margin: 10px 0 24px; font-size: clamp(16px, 2vw, 20px); }
-    .setup-title-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-    .rules-entry { flex: 0 0 auto; min-width: 116px; border-color: var(--gold); color: #fff0a6; }
+    .setup-title-row { display: flex; align-items: stretch; justify-content: space-between; gap: clamp(18px, 3vw, 40px); }
+    .title-lockup { flex: 1 1 52%; min-width: 0; padding: 8px 0 4px; }
+    .game-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 8px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      color: #fff;
+      background: #6952d5;
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: .08em;
+      box-shadow: 0 3px 0 #3f318b;
+    }
+    .game-kicker .bolt { color: #ffe15a; font-size: 16px; }
+    .setup-card h1 {
+      color: #202c59;
+      font-size: clamp(42px, 5.4vw, 70px);
+      font-weight: 1000;
+      letter-spacing: -.05em;
+      text-shadow: 0 3px 0 #fff;
+    }
+    .setup-card h1 .title-pop {
+      color: #f35f45;
+      text-shadow: 0 3px 0 #ffd9a3;
+    }
+    .setup-card .subtitle {
+      margin: 9px 0 0;
+      color: #596481;
+      font-size: clamp(15px, 1.6vw, 18px);
+      font-weight: 750;
+    }
+    .setup-card .subtitle strong { color: #26376e; }
+
+    .hero-battle {
+      position: relative;
+      flex: 0 1 410px;
+      min-width: 330px;
+      min-height: 142px;
+      overflow: hidden;
+      border: 4px solid #253572;
+      border-radius: 25px;
+      background:
+        linear-gradient(#ffffff18 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff18 1px, transparent 1px),
+        linear-gradient(145deg, #362d86, #176fbc);
+      background-size: 28px 28px, 28px 28px, auto;
+      box-shadow: inset 0 0 0 3px #ffffff20, 0 7px 0 #c9bde1;
+    }
+    .hero-battle::before {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 5px;
+      border-radius: 99px;
+      background: #dff8ff66;
+      transform: translateY(-50%);
+    }
+    .mini-base {
+      position: absolute;
+      top: 22px;
+      bottom: 22px;
+      z-index: 1;
+      width: 34px;
+      display: grid;
+      place-items: center;
+      border: 3px solid #fff;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 1000;
+      box-shadow: 0 5px 0 #101b49aa;
+    }
+    .mini-base.a { left: 13px; background: #745fe0; }
+    .mini-base.b { right: 13px; background: #f36f4e; }
+    .hero-number {
+      position: absolute;
+      z-index: 2;
+      min-width: 70px;
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+      border: 4px solid #fff;
+      border-radius: 16px;
+      color: #fff;
+      font-size: 23px;
+      font-weight: 1000;
+      box-shadow: 0 7px 0 #10183f88;
+    }
+    .hero-number.left { left: 19%; top: 20px; background: #7b65e5; transform: rotate(-7deg); }
+    .hero-number.right { right: 18%; bottom: 18px; background: #f36f4e; transform: rotate(7deg); }
+    .hero-number .stacked-fraction { font-size: .82em; }
+    .hero-versus {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 3;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      color: #332800;
+      background: #ffdb4d;
+      font-size: 25px;
+      font-weight: 1000;
+      box-shadow: 0 5px 0 #b17000;
+      transform: translate(-50%, -50%) rotate(-8deg);
+    }
+    .hero-spark { position: absolute; color: #ffe260; font-size: 20px; font-weight: 1000; }
+    .hero-spark.s1 { left: 43%; top: 12px; transform: rotate(14deg); }
+    .hero-spark.s2 { right: 39%; bottom: 8px; transform: rotate(-14deg); }
+    .rules-entry {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 14px;
+      min-width: 108px;
+      min-height: 42px;
+      border: 2px solid #fff;
+      color: #fff;
+      background: #26386f;
+      box-shadow: 0 4px 0 #101a42;
+    }
 
     .settings-grid {
       display: grid;
       grid-template-columns: 1.35fr 1fr 1fr;
-      gap: 16px;
+      gap: 13px;
+      margin-top: 20px;
     }
 
     .setting {
-      background: #121620;
-      border: 1px solid #30374a;
-      border-radius: 16px;
-      padding: 14px;
+      background: #eef1ff;
+      border: 2px solid #d0d6ef;
+      border-radius: 19px;
+      padding: 12px;
+      box-shadow: 0 5px 0 #d7d4d5;
     }
 
-    .setting h2 { margin: 0 0 10px; font-size: 15px; color: #dfe2ed; }
+    .setting h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; color: #24315f; }
+    .step-number {
+      width: 26px;
+      height: 26px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 9px;
+      color: #fff;
+      background: #6952d5;
+      font-size: 14px;
+      box-shadow: 0 3px 0 #3f318b;
+    }
+    .setting-hint { margin-left: auto; color: #77819c; font-size: 11px; font-weight: 750; }
     .seg { display: flex; flex-wrap: wrap; gap: 8px; }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .form-grid .choice { width: 100%; }
@@ -109,34 +304,92 @@
       color: var(--text);
       padding: 10px 14px;
       cursor: pointer;
-      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+    }
+
+    .setup-card .choice,
+    .setup-card .primary,
+    .setup-card .secondary {
+      border: 2px solid #c4cae0;
+      background: #fff;
+      color: #34405f;
+      font-weight: 850;
+      box-shadow: 0 3px 0 #c4cae0;
     }
 
     .choice:active, .primary:active, .secondary:active { transform: scale(.97); }
-    .choice.selected { border-color: var(--gold); background: #40391e; color: #fff5bc; }
+    .choice.selected {
+      border-color: #ee8c13;
+      background: #ffd957;
+      color: #342800;
+      box-shadow: 0 4px 0 #c66f09;
+      transform: translateY(-2px);
+    }
     .choice:disabled { opacity: .48; cursor: not-allowed; }
 
     .rules-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin: 18px 0;
+      margin: 17px 0 15px;
     }
 
     .rule-chip {
-      min-height: 64px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #202635;
-      border-left: 4px solid var(--gold);
-      font-weight: 750;
+      min-height: 72px;
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 2px solid #d9d0bc;
+      border-radius: 16px;
+      background: #fff;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #ded5c2;
     }
 
-    .rule-chip span { display: block; color: var(--muted); font-size: 13px; font-weight: 500; margin-top: 3px; }
+    .rule-icon {
+      width: 45px;
+      height: 45px;
+      display: grid;
+      place-items: center;
+      border: 3px solid #fff;
+      border-radius: 14px;
+      color: #fff;
+      background: #6952d5;
+      font-size: 22px;
+      font-weight: 1000;
+      box-shadow: 0 3px 0 #3f318b;
+      transform: rotate(-4deg);
+    }
+    .rule-chip.equal .rule-icon { color: #18342b; background: #73df9c; box-shadow: 0 3px 0 #2c9b60; }
+    .rule-chip.intercept .rule-icon { color: #422700; background: #ffb24d; box-shadow: 0 3px 0 #c66b14; }
+    .rule-chip strong { display: block; color: #27345f; font-size: 15px; }
+    .rule-chip .rule-copy-small { display: block; color: #6f7892; font-size: 12px; font-weight: 650; margin-top: 3px; }
 
     .setup-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .mode-note { color: var(--muted); font-size: 14px; }
+    .mode-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #5d6680;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .mode-note::before { content: "🎮"; font-size: 20px; }
     .primary { background: linear-gradient(135deg, #f3c72e, #ff9f38); color: #251d00; border: 0; font-size: 20px; font-weight: 950; padding-inline: 30px; }
+    .setup-card .primary {
+      min-width: 270px;
+      min-height: 58px;
+      border: 3px solid #fff;
+      background: linear-gradient(135deg, #ffcc39, #ff8b35);
+      color: #342000;
+      font-size: 20px;
+      font-weight: 1000;
+      padding-inline: 28px;
+      box-shadow: 0 6px 0 #b85212, 0 9px 18px #b852123d;
+    }
+    .setup-card .primary .start-arrow { display: inline-block; margin-left: 8px; font-size: 18px; }
     .secondary { font-weight: 800; }
 
     #gameScreen {
@@ -550,6 +803,11 @@
 
     @media (max-height: 650px) {
       :root { --battle-height: 39vh; }
+      .setup-card { padding-block: 17px; }
+      .hero-battle { min-height: 116px; }
+      .game-kicker { margin-bottom: 5px; }
+      .settings-grid { margin-top: 13px; }
+      .rules-strip { margin-block: 12px 10px; }
       #gameScreen { gap: 4px; }
       .topbar { min-height: 44px; }
       .opponent-strip { min-height: 43px; }
@@ -559,6 +817,8 @@
     }
 
     @media (max-width: 900px) {
+      .setup-title-row { display: block; }
+      .hero-battle { min-width: 0; min-height: 125px; margin-top: 15px; }
       .settings-grid { grid-template-columns: 1fr; }
       .rules-strip { grid-template-columns: 1fr; }
       .rule-row { grid-template-columns: 68px minmax(0, 1fr); }
@@ -574,14 +834,26 @@
     <section id="setupScreen" class="screen active" aria-label="开局设置">
       <div class="setup-card">
         <div class="setup-title-row">
-          <h1>等值交易战</h1>
-          <button id="rulesBtn" class="secondary rules-entry">游戏规则</button>
+          <div class="title-lockup">
+            <p class="game-kicker"><span class="bolt" aria-hidden="true">⚡</span> 双人数学对战</p>
+            <h1>等值<span class="title-pop">交易战</span></h1>
+            <p class="subtitle"><strong>看懂对手的数，</strong>守住基地，发动反击！</p>
+            <button id="rulesBtn" class="secondary rules-entry">📖 游戏规则</button>
+          </div>
+          <div class="hero-battle" aria-hidden="true">
+            <div class="mini-base a">A</div>
+            <div class="hero-number left"><span class="stacked-fraction"><span class="numerator">3</span><span class="denominator">4</span></span></div>
+            <div class="hero-versus">=</div>
+            <div class="hero-number right">75%</div>
+            <div class="mini-base b">B</div>
+            <span class="hero-spark s1">✦</span>
+            <span class="hero-spark s2">✦</span>
+          </div>
         </div>
-        <p class="subtitle">Equivalence Clash · 看懂对手的数，才能守住自己的基地。</p>
 
         <div class="settings-grid">
           <div class="setting">
-            <h2>题型</h2>
+            <h2><span class="step-number">1</span> 选择题型 <span class="setting-hint">数字怎么变身？</span></h2>
             <div class="seg form-grid" id="formChoices">
               <button class="choice" data-setting="forms" data-value="A">小数 ↔ 分数</button>
               <button class="choice selected" data-setting="forms" data-value="B">小数 ↔ 百分比</button>
@@ -590,30 +862,30 @@
             </div>
           </div>
           <div class="setting">
-            <h2>速度</h2>
+            <h2><span class="step-number">2</span> 选择速度</h2>
             <div class="seg">
               <button class="choice selected" data-setting="speed" data-value="14">标准 14 秒</button>
               <button class="choice" data-setting="speed" data-value="20">慢速 20 秒</button>
             </div>
           </div>
           <div class="setting">
-            <h2>对手手牌</h2>
+            <h2><span class="step-number">3</span> 对手手牌</h2>
             <div class="seg reveal-grid">
-              <button class="choice selected" data-setting="reveal" data-value="false">暗牌</button>
-              <button class="choice" data-setting="reveal" data-value="true">明牌</button>
+              <button class="choice selected" data-setting="reveal" data-value="false">🙈 暗牌挑战</button>
+              <button class="choice" data-setting="reveal" data-value="true">👀 明牌练习</button>
             </div>
           </div>
         </div>
 
         <div class="rules-strip" aria-label="三条主要规则">
-          <div class="rule-chip">凑成 1 → 金刚反弹<span>0.6 遇上 40%，后出牌的一方获得 1.0 金刚</span></div>
-          <div class="rule-chip">等值 → 抵消回血<span>3/4 遇上 75%，后出牌的一方回复 0.2</span></div>
-          <div class="rule-chip">敌人过中线 → 拦截启动<span>拦截牌过中线就消失，不能借防守偷袭</span></div>
+          <div class="rule-chip"><span class="rule-icon">1</span><div><strong>凑成 1，召唤金刚</strong><span class="rule-copy-small">0.6 + 40% → 强力反弹</span></div></div>
+          <div class="rule-chip equal"><span class="rule-icon">=</span><div><strong>找到等值，抵消回血</strong><span class="rule-copy-small">3/4 = 75% → 回复 0.2</span></div></div>
+          <div class="rule-chip intercept"><span class="rule-icon">!</span><div><strong>敌人过线，马上拦截</strong><span class="rule-copy-small">选对数字，守住自己的基地</span></div></div>
         </div>
 
         <div class="setup-actions">
           <div id="modeNote" class="mode-note">一般模式 · 设置可调整</div>
-          <button id="startBtn" class="primary">开始 120 秒对战</button>
+          <button id="startBtn" class="primary">开始 120 秒对战 <span class="start-arrow" aria-hidden="true">▶</span></button>
         </div>
       </div>
     </section>
