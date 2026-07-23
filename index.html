@@ -449,7 +449,7 @@
     .live-score.b { justify-content: flex-end; }
     .live-score.a .player-name { color: var(--a-soft); }
     .live-score.b .player-name { color: var(--b-soft); }
-    .live-score strong { font-size: clamp(26px, 3.2vw, 40px); font-weight: 1000; line-height: .8; }
+    .live-score strong { flex: 0 0 auto; font-size: clamp(26px, 3.2vw, 40px); font-weight: 1000; line-height: .8; }
     .live-score.a strong { color: var(--a-soft); }
     .live-score.b strong { color: var(--b-soft); }
     .live-score strong.pop { animation: liveScorePop .42s ease; }
@@ -907,8 +907,15 @@
     .card-value {
       position: relative;
       z-index: 3;
+      width: 100%;
+      min-height: 48px;
+      display: grid;
+      place-items: center;
       line-height: 1;
       color: #f4f6fb;
+      background: #151a26;
+      border-top: 1px solid #41495c;
+      border-bottom: 1px solid #41495c;
       text-shadow: 0 1px 2px #0008;
       pointer-events: none;
     }
@@ -965,7 +972,6 @@
     .lane-status.blocked { color: #858b98; background: #242832; filter: grayscale(1); opacity: .62; animation: none; box-shadow: none; }
     @keyframes firePulse { to { box-shadow: 0 0 16px #ffd54a99; } }
 
-    .control-meta { display: flex; justify-content: center; align-items: center; color: var(--muted); font-size: 13px; font-weight: 750; }
     .slots {
       min-height: 19px;
       display: grid;
@@ -977,7 +983,31 @@
       white-space: nowrap;
     }
     .slots.full { color: #ff767b; animation: timerPulse .6s infinite alternate; }
-    .deck-count { font-variant-numeric: tabular-nums; }
+
+    .deck-counts {
+      display: grid;
+      grid-template-columns: repeat(8, 24px);
+      justify-content: center;
+      gap: 4px;
+      min-height: 24px;
+    }
+
+    .deck-count-cell {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #4b5366;
+      border-radius: 5px;
+      color: #eef1f8;
+      background: #252b3a;
+      font-size: 12px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .deck-count-cell.empty { color: #6f7788; background: #191e29; }
 
     .player-hint {
       min-height: 28px;
@@ -1078,7 +1108,6 @@
       .mini-card { height: 32px; }
       .hand-row { min-height: 121px; }
       .card { min-height: 58px; }
-      .control-meta { font-size: 11px; }
     }
 
     @media (max-width: 900px) {
@@ -1162,15 +1191,15 @@
       <header id="scoreTug" class="score-tug" role="group" aria-label="实时分数：玩家 A 500 分，玩家 B 500 分，双方持平">
         <div class="score-tug-row">
           <div class="live-score a">
-            <span id="playerNameA" class="player-name">玩家 A</span>
             <strong id="liveScoreA">500</strong>
+            <span id="playerNameA" class="player-name">玩家 A</span>
             <span id="scoreDeltaA" class="live-score-delta"></span>
           </div>
           <div id="timer" class="timer">2:00</div>
           <div class="live-score b">
             <span id="scoreDeltaB" class="live-score-delta"></span>
-            <strong id="liveScoreB">500</strong>
             <span id="playerNameB" class="player-name">玩家 B</span>
+            <strong id="liveScoreB">500</strong>
           </div>
         </div>
         <div class="tug-track" aria-hidden="true">
@@ -1208,7 +1237,7 @@
             <button class="card" data-player="A" data-slot="3"></button>
           </div>
           <div id="hintA" class="player-hint" role="status" aria-live="polite"></div>
-          <div class="control-meta"><span id="deckA" class="deck-count">牌库 20</span></div>
+          <div id="deckCountsA" class="deck-counts" aria-label="A 牌库各数值剩余数量"></div>
         </section>
 
         <section class="player-controls b" data-player="B">
@@ -1224,7 +1253,7 @@
             <button class="card" data-player="B" data-slot="3"></button>
           </div>
           <div id="hintB" class="player-hint" role="status" aria-live="polite"></div>
-          <div class="control-meta"><span id="deckB" class="deck-count">牌库 20</span></div>
+          <div id="deckCountsB" class="deck-counts" aria-label="B 牌库各数值剩余数量"></div>
         </section>
       </div>
     </section>
@@ -2029,7 +2058,13 @@
       const open = Math.max(0, CONFIG.UNIT_CAP - attacks);
       slotEl.textContent = `进攻名额 ${'●'.repeat(open)}${'○'.repeat(attacks)}`;
       slotEl.classList.toggle('full', open === 0);
-      $('#deck' + playerId).textContent = `牌库 ${player.deck.length}`;
+
+      const remainingByValue = new Map(VALUES.map(value => [value, 0]));
+      player.deck.forEach(value => remainingByValue.set(value, remainingByValue.get(value) + 1));
+      $('#deckCounts' + playerId).innerHTML = VALUES.map(value => {
+        const count = remainingByValue.get(value);
+        return `<span class="deck-count-cell${count === 0 ? ' empty' : ''}" aria-label="${LABELS[value].decimal} 剩余 ${count} 张">${count}</span>`;
+      }).join('');
     }
 
     function renderOpponentHands() {
