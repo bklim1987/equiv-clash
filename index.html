@@ -29,8 +29,8 @@
       --b: #e8794f;
       --b-soft: #ffc0a9;
       --gold: #ffd54a;
-      --heal: #7fe8a8;
-      --damage: #ff8b6b;
+      --gain: #7fe8a8;
+      --loss: #ff8b6b;
       --danger: #f25555;
       --battle-height: min(45vh, 430px);
     }
@@ -400,42 +400,7 @@
       gap: 7px;
     }
 
-    .topbar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 14px;
-      min-height: 54px;
-    }
-
-    .player-status { min-width: 0; display: grid; grid-template-columns: max-content minmax(70px, 1fr) max-content; align-items: center; gap: 10px; }
-    .player-status.b { direction: rtl; }
     .player-name { min-width: 0; max-width: 12em; overflow: hidden; text-overflow: ellipsis; font-weight: 950; white-space: nowrap; }
-    .player-status.a .player-name { color: var(--a-soft); }
-    .player-status.b .player-name { color: var(--b-soft); }
-    .hp-number { font-size: 20px; font-weight: 950; font-variant-numeric: tabular-nums; }
-
-    .hp-track { position: relative; height: 18px; background: #090b10; border: 1px solid #41495c; border-radius: 99px; overflow: hidden; direction: ltr; }
-    .hp-fill { height: 100%; width: 100%; transition: width .25s ease; }
-    .player-status.a .hp-fill { background: linear-gradient(90deg, #6559ca, var(--a)); }
-    .player-status.b .hp-fill { margin-left: auto; background: linear-gradient(90deg, var(--b), #b54d2b); }
-    .hp-feedback {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: grid;
-      place-items: center;
-      opacity: 0;
-      color: var(--heal);
-      font-size: 13px;
-      font-weight: 1000;
-      line-height: 1;
-      text-shadow: 0 1px 3px #000, 0 0 6px #000;
-      pointer-events: none;
-    }
-    .hp-feedback.full { color: #e1e4eb; }
-    .hp-feedback.show { animation: hpFeedback 1s ease; }
-    @keyframes hpFeedback { 0%,100% { opacity: 0; transform: translateY(4px); } 16%,72% { opacity: 1; transform: translateY(0); } }
 
     .timer {
       min-width: 94px;
@@ -449,15 +414,15 @@
       border-radius: 14px;
     }
 
-    .timer.urgent { color: var(--damage); animation: timerPulse .6s infinite alternate; }
+    .timer.urgent { color: var(--loss); animation: timerPulse .6s infinite alternate; }
     @keyframes timerPulse { to { box-shadow: 0 0 18px #ff8b6b66; } }
 
     .score-tug {
       position: relative;
       display: grid;
-      grid-template-rows: auto 26px;
-      gap: 5px;
-      padding: 6px 10px 8px;
+      grid-template-rows: 38px 28px;
+      gap: 6px;
+      padding: 7px 12px 9px;
       border: 1px solid #3d4558;
       border-radius: 14px;
       background: #10141e;
@@ -466,44 +431,44 @@
 
     .score-tug-row {
       display: grid;
-      grid-template-columns: minmax(92px, 1fr) minmax(150px, auto) minmax(92px, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      gap: 10px;
-      min-height: 28px;
+      gap: 16px;
+      min-height: 38px;
     }
 
     .live-score {
       position: relative;
       display: flex;
-      align-items: baseline;
-      gap: 8px;
+      align-items: center;
+      gap: 10px;
       min-width: 0;
       font-variant-numeric: tabular-nums;
     }
 
     .live-score.b { justify-content: flex-end; }
-    .live-score-label { color: var(--muted); font-size: 12px; font-weight: 900; letter-spacing: .08em; }
-    .live-score strong { font-size: clamp(24px, 3vw, 38px); font-weight: 1000; line-height: .8; }
+    .live-score.a .player-name { color: var(--a-soft); }
+    .live-score.b .player-name { color: var(--b-soft); }
+    .live-score strong { font-size: clamp(26px, 3.2vw, 40px); font-weight: 1000; line-height: .8; }
     .live-score.a strong { color: var(--a-soft); }
     .live-score.b strong { color: var(--b-soft); }
     .live-score strong.pop { animation: liveScorePop .42s ease; }
     @keyframes liveScorePop { 45% { transform: scale(1.28); filter: brightness(1.55); } }
 
     .live-score-delta {
-      position: absolute;
-      top: 50%;
+      position: relative;
       z-index: 4;
+      width: 48px;
       opacity: 0;
       font-size: 17px;
       font-weight: 1000;
+      text-align: center;
       pointer-events: none;
       text-shadow: 0 2px 4px #000;
     }
 
-    .live-score.a .live-score-delta { left: 92px; }
-    .live-score.b .live-score-delta { right: 92px; }
-    .live-score-delta.positive { color: var(--heal); }
-    .live-score-delta.negative { color: var(--damage); }
+    .live-score-delta.positive { color: var(--gain); }
+    .live-score-delta.negative { color: var(--loss); }
     .live-score-delta.show { animation: scoreDeltaFloat .8s ease forwards; }
     @keyframes scoreDeltaFloat {
       0% { opacity: 0; transform: translateY(4px) scale(.7); }
@@ -511,23 +476,9 @@
       100% { opacity: 0; transform: translateY(-25px) scale(1.12); }
     }
 
-    .lead-status {
-      min-width: 150px;
-      overflow: hidden;
-      color: #f1f2f7;
-      font-size: 14px;
-      font-weight: 1000;
-      text-align: center;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .lead-status.flash { color: var(--gold); animation: leadFlash .6s ease alternate 2; }
-    @keyframes leadFlash { to { transform: scale(1.16); text-shadow: 0 0 14px #ffd54aaa; } }
-
     .tug-track {
       position: relative;
-      height: 26px;
+      height: 28px;
       overflow: visible;
       border: 2px solid #e9edf7;
       border-radius: 99px;
@@ -565,17 +516,6 @@
       width: 2px;
       background: #fff8;
       transform: translateX(-50%);
-    }
-
-    .tug-midline::after {
-      content: "500";
-      position: absolute;
-      left: 50%;
-      bottom: 100%;
-      color: #aeb4c4;
-      font-size: 9px;
-      font-weight: 900;
-      transform: translate(-50%, -1px);
     }
 
     .tug-marker {
@@ -776,8 +716,8 @@
 
     .fx.ring { width: 22px; height: 22px; border: 4px solid currentColor; border-radius: 50%; }
     .fx.gold { color: var(--gold); }
-    .fx.heal { color: var(--heal); }
-    .fx.damage { color: var(--damage); }
+    .fx.gain { color: var(--gain); }
+    .fx.loss { color: var(--loss); }
     .fx.miss { color: #b2b7c4; }
     @keyframes floatOut { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.55); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1.65); } }
 
@@ -830,7 +770,7 @@
     .equiv-ring {
       width: 74px;
       height: 74px;
-      border: 6px solid var(--heal);
+      border: 6px solid var(--gain);
       border-radius: 50%;
       box-shadow: 0 0 20px #7fe8a8cc, inset 0 0 16px #7fe8a888;
       animation: equivRing .72s ease-out forwards;
@@ -844,7 +784,7 @@
       border: 4px solid #effff4;
       border-radius: 50%;
       color: #123524;
-      background: var(--heal);
+      background: var(--gain);
       font-size: 34px;
       font-weight: 1000;
       line-height: 1;
@@ -867,7 +807,7 @@
       width: 9px;
       height: 9px;
       border-radius: 3px;
-      background: var(--heal);
+      background: var(--gain);
       box-shadow: 0 0 10px #a8ffc8;
       animation: equivParticle .68s .08s ease-out forwards;
     }
@@ -1048,7 +988,7 @@
     .rules-list { display: grid; gap: 10px; }
     .rule-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 14px; font-size: clamp(16px, 2vw, 21px); line-height: 1.45; }
     .rule-tag { display: grid; place-items: center; min-height: 38px; border-radius: 11px; padding: 5px 8px; color: #151205; background: var(--gold); font-weight: 1000; }
-    .rule-tag.equal { background: var(--heal); }
+    .rule-tag.equal { background: var(--gain); }
     .rule-tag.strip { background: #d99b32; }
     .rule-tag.neutral { color: #eef0f5; background: #343b4d; }
     .rule-tag.intercept { color: #ffe57a; background: #765316; }
@@ -1072,10 +1012,11 @@
       .settings-grid { margin-top: 13px; }
       .rules-strip { margin-block: 12px 10px; }
       #gameScreen { gap: 4px; }
-      .topbar { min-height: 44px; }
-      .score-tug { grid-template-rows: auto 21px; gap: 3px; padding-block: 4px 5px; }
-      .score-tug-row { min-height: 23px; }
+      .score-tug { grid-template-rows: 32px 21px; gap: 4px; padding-block: 5px 6px; }
+      .score-tug-row { min-height: 32px; }
       .live-score strong { font-size: 23px; }
+      .live-score-delta { width: 40px; font-size: 15px; }
+      .timer { min-width: 82px; padding: 5px 11px; font-size: 22px; }
       .tug-track { height: 21px; }
       .tug-marker { width: 32px; height: 32px; font-size: 14px; }
       .opponent-strip { min-height: 43px; }
@@ -1147,7 +1088,7 @@
 
         <div class="rules-strip" aria-label="三条主要规则">
           <div class="rule-chip"><span class="rule-icon">1</span><div><strong>凑成 1，召唤金刚</strong><span class="rule-copy-small">0.6 + 40% → 强力反弹</span></div></div>
-          <div class="rule-chip equal"><span class="rule-icon">=</span><div><strong>找到等值，抵消回血</strong><span class="rule-copy-small">3/4 = 75% → 回复 0.2</span></div></div>
+          <div class="rule-chip equal"><span class="rule-icon">=</span><div><strong>找到等值，奖励加分</strong><span class="rule-copy-small">3/4 = 75% → +20 分</span></div></div>
           <div class="rule-chip intercept"><span class="rule-icon">!</span><div><strong>敌人过线，马上拦截</strong><span class="rule-copy-small">选对数字，守住自己的基地</span></div></div>
         </div>
 
@@ -1162,32 +1103,18 @@
       <div id="startCountdown" class="countdown-overlay" aria-live="assertive" aria-label="开局倒数">
         <div id="countdownNumber" class="countdown-number">3</div>
       </div>
-      <header class="topbar">
-        <div class="player-status a">
-          <span id="playerNameA" class="player-name">玩家 A</span>
-          <div class="hp-track"><div id="hpFillA" class="hp-fill"></div><div id="hpFeedbackA" class="hp-feedback"></div></div>
-          <span id="hpA" class="hp-number">5.00</span>
-        </div>
-        <div id="timer" class="timer">2:00</div>
-        <div class="player-status b">
-          <span id="playerNameB" class="player-name">玩家 B</span>
-          <div class="hp-track"><div id="hpFillB" class="hp-fill"></div><div id="hpFeedbackB" class="hp-feedback"></div></div>
-          <span id="hpB" class="hp-number">5.00</span>
-        </div>
-      </header>
-
-      <div id="scoreTug" class="score-tug" role="status" aria-live="polite" aria-label="实时分数：玩家 A 500 分，玩家 B 500 分，双方持平">
+      <header id="scoreTug" class="score-tug" role="group" aria-label="实时分数：玩家 A 500 分，玩家 B 500 分，双方持平">
         <div class="score-tug-row">
           <div class="live-score a">
-            <span class="live-score-label">A 得分</span>
+            <span id="playerNameA" class="player-name">玩家 A</span>
             <strong id="liveScoreA">500</strong>
             <span id="scoreDeltaA" class="live-score-delta"></span>
           </div>
-          <div id="leadStatus" class="lead-status">双方持平</div>
+          <div id="timer" class="timer">2:00</div>
           <div class="live-score b">
             <span id="scoreDeltaB" class="live-score-delta"></span>
             <strong id="liveScoreB">500</strong>
-            <span class="live-score-label">B 得分</span>
+            <span id="playerNameB" class="player-name">玩家 B</span>
           </div>
         </div>
         <div class="tug-track" aria-hidden="true">
@@ -1196,7 +1123,7 @@
           <div class="tug-midline"></div>
           <div id="tugMarker" class="tug-marker">◆</div>
         </div>
-      </div>
+      </header>
 
       <div id="opponentStrip" class="opponent-strip hidden" aria-label="明牌区">
         <div id="opponentForA" class="mini-hand left"><span class="mini-label">B 的手牌</span></div>
@@ -1253,14 +1180,14 @@
           <div class="score-side a">
             <span id="resultNameA" class="result-player-name">玩家 A</span>
             <strong id="scoreA" class="score">500</strong>
-            <small id="finalHpA">剩余 5.0</small>
+            <small id="scoreChangeA">本局 ±0 分</small>
             <div id="metricsA" class="player-metrics"></div>
           </div>
           <div class="versus">VS</div>
           <div class="score-side b">
             <span id="resultNameB" class="result-player-name">玩家 B</span>
             <strong id="scoreB" class="score">500</strong>
-            <small id="finalHpB">剩余 5.0</small>
+            <small id="scoreChangeB">本局 ±0 分</small>
             <div id="metricsB" class="player-metrics"></div>
           </div>
         </div>
@@ -1281,11 +1208,11 @@
       <div class="rules-list">
         <div class="rule-row">
           <div class="rule-tag">凑整</div>
-          <div class="rule-copy">两数相加<strong>正好等于 1</strong> → 合体成金色 <strong>1.0 金刚</strong>，掉头 1.5 倍速反冲，撞家造成 1.5 伤害。</div>
+          <div class="rule-copy">两数相加<strong>正好等于 1</strong> → 合体成金色 <strong>1.0 金刚</strong>，掉头 1.5 倍速反冲，撞家时本方 <strong>+100 分</strong>、对方 <strong>−100 分</strong>。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag equal">等值</div>
-          <div class="rule-copy">两数<strong>相等（形态可以不同）</strong> → 原地抵消，并回复 <strong>+0.2 血</strong>（上限 5.0，满血时不再回复）。</div>
+          <div class="rule-copy">两数<strong>相等（形态可以不同）</strong> → 原地抵消，后出牌方 <strong>+20 分</strong>、对方 <strong>−20 分</strong>。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag strip">削甲</div>
@@ -1301,7 +1228,7 @@
         </div>
         <div class="rule-row">
           <div class="rule-tag neutral">胜负</div>
-          <div class="rule-copy">基地有 <strong>5.0 血</strong>，单位撞家时扣除其数值。120 秒后血量较多者获胜。</div>
+          <div class="rule-copy">双方从 <strong>500 分</strong>开始，总分恒为 1000。单位撞家或完成等值抵消时一方加分、另一方减分；先到 1000 分或 120 秒后分数较高者获胜。</div>
         </div>
       </div>
       <div class="rules-notes">
@@ -1319,9 +1246,10 @@
     const CONFIG = Object.freeze({
       UNIT_CAP: 2,
       CROSS_SEC: { standard: 14, slow: 20 },
-      HP: 5000,
-      GOLD_DMG: 1500,
-      CANCEL_HEAL: 200,
+      START_SCORE: 500,
+      MAX_SCORE: 1000,
+      GOLD_POINTS: 100,
+      EQUIV_POINTS: 20,
       LANES: 2,
       HAND: 4,
       INPUT_DEBOUNCE_MS: 250,
@@ -1368,7 +1296,6 @@
     let audio = null;
     let unitSerial = 0;
     const hintTimers = { A: 0, B: 0 };
-    const hpFeedbackTimers = { A: 0, B: 0 };
     const scoreFeedbackTimers = { A: 0, B: 0 };
 
     const $ = (selector, root = document) => root.querySelector(selector);
@@ -1396,11 +1323,10 @@
       const [numerator, denominator] = label.split('/');
       return `<span class="stacked-fraction"><span class="numerator">${numerator}</span><span class="denominator">${denominator}</span></span>`;
     }
-    function hpLabel(value) { return (value / 1000).toFixed(2); }
-    function damageLabel(value) { return (value / 1000).toFixed(value % 100 === 0 ? 1 : 2); }
-    function scoresFromHp(hpA, hpB) {
-      const A = Math.round((5000 + hpA - hpB) / 10);
-      return { A, B: 1000 - A };
+    function pointsFromValue(value) { return Math.round(value / 10); }
+    function scoreChangeLabel(score) {
+      const delta = score - CONFIG.START_SCORE;
+      return `本局 ${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta)} 分`;
     }
 
     function buildDeck() {
@@ -1409,18 +1335,17 @@
 
     function newStats() {
       return {
-        bounce: 0, cancel: 0, heal: 0, strip: 0,
+        bounce: 0, cancel: 0, strip: 0,
         interceptShots: 0, interceptSuccess: 0, totalShots: 0, misses: 0,
         responseTotal: 0, responseCount: 0,
-        punishedBounce: 0, successfulHits: 0, crossFormHits: 0,
-        damageDealt: 0, damageTaken: 0
+        punishedBounce: 0, successfulHits: 0, crossFormHits: 0
       };
     }
 
     function newPlayer(id) {
       return {
         id,
-        hp: CONFIG.HP,
+        score: CONFIG.START_SCORE,
         hand: Array(CONFIG.HAND).fill(null),
         deck: buildDeck(),
         discard: [],
@@ -1493,12 +1418,9 @@
       $$('.unit, .fx, .equiv-burst', $('#battlefield')).forEach(el => el.remove());
       for (const id of ['A', 'B']) {
         clearTimeout(hintTimers[id]);
-        clearTimeout(hpFeedbackTimers[id]);
         clearTimeout(scoreFeedbackTimers[id]);
         $('#hint' + id).classList.remove('show');
         $('#hint' + id).textContent = '';
-        $('#hpFeedback' + id).className = 'hp-feedback';
-        $('#hpFeedback' + id).textContent = '';
         $('#scoreDelta' + id).className = 'live-score-delta';
         $('#scoreDelta' + id).textContent = '';
       }
@@ -1521,9 +1443,7 @@
         players: { A: newPlayer('A'), B: newPlayer('B') },
         units: [],
         liveScores: null,
-        liveLeader: null,
-        leadFlashText: '',
-        leadFlashUntil: 0,
+        scoreCapReached: null,
         passedPairs: new Set()
       };
       for (const p of Object.values(game.players)) {
@@ -1677,10 +1597,10 @@
       }
       processDraws(t);
       moveUnits(dt, t);
-      resolveCollisions(t);
+      if (!game.scoreCapReached) resolveCollisions(t);
       removeMarkedUnits();
       renderLiveState();
-      if (game.players.A.hp <= 0 || game.players.B.hp <= 0) endGame('基地被攻破');
+      if (game.scoreCapReached) endGame('率先达到 1000 分');
       else if (game.remaining <= 0) endGame('时间到');
       else rafId = requestAnimationFrame(frame);
     }
@@ -1763,29 +1683,41 @@
 
     function hitBase(unit) {
       const targetId = other(unit.owner);
-      const target = game.players[targetId];
-      const damage = unit.kind === 'gold' ? CONFIG.GOLD_DMG : unit.value;
-      target.hp = clamp(target.hp - damage, 0, CONFIG.HP);
-      game.players[unit.owner].stats.damageDealt += damage;
-      target.stats.damageTaken += damage;
+      const points = unit.kind === 'gold' ? CONFIG.GOLD_POINTS : pointsFromValue(unit.value);
+      const shifted = shiftScore(unit.owner, points);
       unit.removed = true;
+      if (!shifted) return;
       const targetX = targetId === 'A' ? .03 : .97;
-      fx(unit.lane, targetX, 'damage', `−${damageLabel(damage)}`);
+      fx(unit.lane, targetX, 'loss', `−${shifted} 分`);
       const base = $('#base' + targetId);
       base.classList.remove('hit');
       void base.offsetWidth;
       base.classList.add('hit');
-      playTone('damage');
+      playTone('loss');
+    }
+
+    function shiftScore(gainingId, requestedPoints) {
+      if (game.scoreCapReached) return 0;
+      const gaining = game.players[gainingId];
+      const losing = game.players[other(gainingId)];
+      const shifted = Math.min(requestedPoints, CONFIG.MAX_SCORE - gaining.score, losing.score);
+      gaining.score += shifted;
+      losing.score -= shifted;
+      if (gaining.score >= CONFIG.MAX_SCORE) game.scoreCapReached = gainingId;
+      return shifted;
     }
 
     function resolveCollisions(t) {
       const fieldWidth = Math.max(1, $('#battlefield').clientWidth);
       const threshold = clamp(fieldWidth * .066, 58, 94) * .84 / fieldWidth;
       for (let lane = 0; lane < CONFIG.LANES; lane++) {
+        if (game.scoreCapReached) break;
         const left = game.units.filter(u => !u.removed && u.lane === lane && u.dir > 0);
         const right = game.units.filter(u => !u.removed && u.lane === lane && u.dir < 0);
         for (const a of left) {
+          if (game.scoreCapReached) break;
           for (const b of right) {
+            if (game.scoreCapReached) break;
             if (a.removed || b.removed) continue;
             const key = [a.id, b.id].sort().join('|');
             if (Math.abs(a.x - b.x) > threshold) continue;
@@ -1821,15 +1753,12 @@
         equivalenceFx(a, b, lane, x);
         a.removed = true;
         b.removed = true;
+        const points = shiftScore(later.owner, CONFIG.EQUIV_POINTS);
         const player = game.players[later.owner];
-        const before = player.hp;
-        player.hp = clamp(player.hp + CONFIG.CANCEL_HEAL, 0, CONFIG.HP);
-        const healed = player.hp - before;
         player.stats.cancel++;
-        player.stats.heal += healed;
         recordSuccessfulHit(a, b, later, earlier);
-        showHpFeedback(later.owner, healed ? '+0.2' : '已满', healed === 0);
-        playTone('heal');
+        showPlayerHint(later.owner, points ? `等值！+${points} 分` : '等值！已到 1000 分');
+        playTone('gain');
         return true;
       }
 
@@ -1848,7 +1777,7 @@
         if (normal.kind === 'intercept') defenderStats.interceptSuccess++;
         defenderStats.responseTotal += Math.max(0, (normal.born - gold.born) / 1000);
         defenderStats.responseCount++;
-        fx(lane, x, 'damage', `削甲 → ${LABELS[gold.value][gold.form]}`);
+        fx(lane, x, 'gold', `削甲 → ${LABELS[gold.value][gold.form]}`);
         playTone('strip');
         return true;
       }
@@ -1945,11 +1874,6 @@
     }
 
     function renderLiveState() {
-      for (const id of ['A', 'B']) {
-        const hp = game.players[id].hp;
-        $('#hp' + id).textContent = hpLabel(hp);
-        $('#hpFill' + id).style.width = `${hp / CONFIG.HP * 100}%`;
-      }
       renderScoreTug();
       const seconds = Math.ceil(Math.min(CONFIG.ROUND_SEC, game.remaining));
       $('#timer').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -1961,7 +1885,7 @@
     }
 
     function renderScoreTug() {
-      const scores = scoresFromHp(game.players.A.hp, game.players.B.hp);
+      const scores = { A: game.players.A.score, B: game.players.B.score };
       const previous = game.liveScores;
       const leader = scores.A === scores.B ? 'tie' : scores.A > scores.B ? 'A' : 'B';
       const scoreChanged = !previous || previous.A !== scores.A;
@@ -1980,14 +1904,6 @@
         if (previous) {
           showScoreDelta('A', scores.A - previous.A);
           showScoreDelta('B', scores.B - previous.B);
-          if (leader !== game.liveLeader) {
-            game.leadFlashText = leader === 'tie'
-              ? '追平！'
-              : game.liveLeader === 'tie'
-                ? `${leader} 取得领先！`
-                : `${leader} 反超！`;
-            game.leadFlashUntil = nowMs() + 1200;
-          }
         }
 
         for (const id of ['A', 'B']) {
@@ -1997,17 +1913,8 @@
           el.classList.add('pop');
         }
         game.liveScores = scores;
-        game.liveLeader = leader;
       }
 
-      const leadStatus = $('#leadStatus');
-      const flashing = nowMs() < game.leadFlashUntil;
-      leadStatus.textContent = flashing
-        ? game.leadFlashText
-        : leader === 'tie'
-          ? '双方持平'
-          : `${leader} 领先 ${Math.abs(scores.A - scores.B)} 分`;
-      leadStatus.classList.toggle('flash', flashing);
       $('#tugMarker').textContent = leader === 'tie' ? '◆' : leader === 'A' ? '▶' : '◀';
     }
 
@@ -2072,20 +1979,19 @@
       game.ended = true;
       cancelAnimationFrame(rafId);
       $('#startCountdown').classList.remove('active');
-      const hpA = game.players.A.hp;
-      const hpB = game.players.B.hp;
-      const { A: scoreA, B: scoreB } = scoresFromHp(hpA, hpB);
-      const winner = hpA === hpB ? null : hpA > hpB ? 'A' : 'B';
+      const scoreA = game.players.A.score;
+      const scoreB = game.players.B.score;
+      const winner = scoreA === scoreB ? null : scoreA > scoreB ? 'A' : 'B';
       $('#resultTitle').textContent = winner ? `${PLAYER_NAMES[winner]} 获胜！` : '平手！';
       $('#resultReason').textContent = `${reason} · 双方分数合计 1000`;
       $('#scoreA').textContent = scoreA;
       $('#scoreB').textContent = scoreB;
-      $('#finalHpA').textContent = `剩余 ${hpLabel(hpA)}`;
-      $('#finalHpB').textContent = `剩余 ${hpLabel(hpB)}`;
+      $('#scoreChangeA').textContent = scoreChangeLabel(scoreA);
+      $('#scoreChangeB').textContent = scoreChangeLabel(scoreB);
       renderMetrics('A');
       renderMetrics('B');
       showScreen('resultScreen');
-      playTone(winner ? 'win' : 'heal');
+      playTone(winner ? 'win' : 'gain');
 
       if (isTournament && !game.tournamentSent) {
         game.tournamentSent = true;
@@ -2105,7 +2011,7 @@
       const response = m.responseCount ? (m.responseTotal / m.responseCount).toFixed(1) + 's' : '—';
       const items = [
         [m.bounce, '凑整反弹'],
-        [`${m.cancel} / ${(m.heal / 1000).toFixed(1)}`, '等值 / 回血'],
+        [m.cancel, '等值抵消'],
         [m.strip, '削甲成功'],
         [m.interceptSuccess, '拦截成功'],
         [m.misses, '拦截落空'],
@@ -2124,18 +2030,6 @@
       el.classList.add('show');
       clearTimeout(hintTimers[playerId]);
       hintTimers[playerId] = setTimeout(() => el.classList.remove('show'), 1200);
-    }
-
-    function showHpFeedback(playerId, text, isFull) {
-      const el = $('#hpFeedback' + playerId);
-      el.textContent = text;
-      el.className = `hp-feedback${isFull ? ' full' : ''}`;
-      void el.offsetWidth;
-      el.classList.add('show');
-      clearTimeout(hpFeedbackTimers[playerId]);
-      hpFeedbackTimers[playerId] = setTimeout(() => {
-        el.className = 'hp-feedback';
-      }, 1050);
     }
 
     function ensureAudio() {
@@ -2162,9 +2056,9 @@
     function playTone(kind) {
       ensureAudio();
       if (kind === 'gold') { tone(523, .16, 'sine', .06); tone(784, .16, 'sine', .06, .12); tone(1046, .22, 'sine', .06, .24); }
-      else if (kind === 'heal') { tone(180, .12, 'square', .025); tone(420, .22, 'sine', .04, .08, 650); }
+      else if (kind === 'gain') { tone(180, .12, 'square', .025); tone(420, .22, 'sine', .04, .08, 650); }
       else if (kind === 'strip') { tone(1100, .22, 'sawtooth', .035, 0, 170); }
-      else if (kind === 'damage') { tone(140, .22, 'sawtooth', .04, 0, 70); }
+      else if (kind === 'loss') { tone(140, .22, 'sawtooth', .04, 0, 70); }
       else if (kind === 'miss') { tone(120, .12, 'square', .025); }
       else if (kind === 'blocked') { tone(95, .08, 'square', .02); }
       else if (kind === 'launch') { tone(240, .07, 'triangle', .025, 0, 410); }
