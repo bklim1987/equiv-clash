@@ -523,19 +523,27 @@
       z-index: 3;
       left: 50%;
       top: 50%;
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       display: grid;
       place-items: center;
-      border: 3px solid #fff;
-      border-radius: 50%;
-      color: #251d00;
-      background: var(--gold);
-      font-size: 17px;
-      font-weight: 1000;
-      box-shadow: 0 4px 12px #000b, 0 0 14px #ffd54a88;
+      pointer-events: none;
       transform: translate(-50%, -50%);
       transition: left .46s cubic-bezier(.2,.85,.25,1);
+    }
+
+    .finish-flag {
+      display: block;
+      font-size: 32px;
+      line-height: 1;
+      transform-origin: 18% 82%;
+      filter: drop-shadow(0 3px 3px #000c);
+      animation: flagFlutter .72s ease-in-out infinite alternate;
+    }
+
+    @keyframes flagFlutter {
+      from { transform: rotate(-7deg) skewY(-2deg) translateY(1px); }
+      to { transform: rotate(7deg) skewY(2deg) translateY(-1px); }
     }
 
     .countdown-overlay {
@@ -864,64 +872,110 @@
 
     .hand-row {
       min-width: 0;
+      min-height: 149px;
       display: grid;
       grid-template-columns: minmax(58px, 1fr) minmax(58px, 1fr) minmax(70px, .86fr) minmax(58px, 1fr) minmax(58px, 1fr);
       gap: clamp(5px, .7vw, 10px);
       align-items: stretch;
     }
 
-    .card, .fire-btn {
-      min-height: 72px;
+    .card, .lane-status {
       min-width: 44px;
       border-radius: 14px;
       touch-action: none;
-      cursor: pointer;
       color: var(--text);
       position: relative;
     }
 
     .card {
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      min-height: 72px;
+      padding: 0;
       background: #252b3a;
       border: 3px solid #4c546a;
       font-size: clamp(17px, 2.2vw, 28px);
       font-weight: 1000;
-      transition: transform .12s ease, border-color .12s ease, opacity .2s ease;
+      cursor: pointer;
+      transition: border-color .12s ease, opacity .2s ease, filter .12s ease;
     }
 
-    .player-controls.a .card { --player: var(--a); }
-    .player-controls.b .card { --player: var(--b); }
-    .card.selected { transform: translateY(-9px); border-color: var(--player); box-shadow: 0 0 20px color-mix(in srgb, var(--player), transparent 50%); }
+    .player-controls.a .card { --player: var(--a); border-color: var(--a); }
+    .player-controls.b .card { --player: var(--b); border-color: var(--b); }
     .card.empty { opacity: .2; cursor: default; }
-    .card .kind { position: absolute; right: 6px; bottom: 3px; color: #aab0c1; font-size: 10px; font-weight: 800; }
-
-    .fire-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 5px; }
-    .fire-btn { --fire-glow: #dfe3ef; overflow: hidden; border: 2px solid #4e576d; background: #30384a; font-weight: 950; font-size: 13px; padding: 4px; transition: transform .12s ease, filter .12s ease, opacity .12s ease, background .12s ease; }
-    .player-controls.a .fire-btn { border-color: var(--a); }
-    .player-controls.b .fire-btn { border-color: var(--b); }
-    .player-controls.a .fire-btn { --fire-glow: var(--a); }
-    .player-controls.b .fire-btn { --fire-glow: var(--b); }
-    .fire-btn.intercept-ready { --fire-glow: var(--gold); color: #251e00; background: var(--gold); border-color: #fff1a4; animation: firePulse .7s infinite alternate; }
-    .fire-btn.blocked { color: #858b98; background: #242832; border-color: #555b68; filter: grayscale(1); opacity: .62; animation: none; box-shadow: none; }
-    .fire-btn.fire-success { animation: fireSuccess .38s ease; }
-    .fire-btn.fire-success::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 18px;
-      height: 18px;
-      border: 3px solid var(--fire-glow);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
+    .card-value {
+      position: relative;
+      z-index: 3;
+      line-height: 1;
+      color: #f4f6fb;
+      text-shadow: 0 1px 2px #0008;
       pointer-events: none;
-      animation: fireBurst .42s ease-out forwards;
     }
-    @keyframes firePulse { to { box-shadow: 0 0 16px #ffd54a99; } }
-    @keyframes fireSuccess { 35% { transform: scale(.92); filter: brightness(1.5); } }
-    @keyframes fireBurst { from { opacity: 1; transform: translate(-50%, -50%) scale(.3); } to { opacity: 0; transform: translate(-50%, -50%) scale(4.2); } }
+    .card-zone-label {
+      position: absolute;
+      z-index: 2;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      color: #eef0f7;
+      font-size: 10px;
+      font-weight: 950;
+      letter-spacing: .08em;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .card-zone-label.top { top: 4px; }
+    .card-zone-label.bottom { bottom: 4px; }
+    .card.card-toggle-top { animation: cardToggleTop .36s ease; }
+    .card.card-toggle-bottom { animation: cardToggleBottom .36s ease; }
+    @keyframes cardToggleTop {
+      0%, 100% { transform: perspective(420px) rotateX(0) scale(1); filter: brightness(1); }
+      38% { transform: perspective(420px) rotateX(11deg) translateY(3px) scale(.95); filter: brightness(1.65); border-color: var(--player); }
+      72% { transform: perspective(420px) rotateX(-3deg) scale(1.02); }
+    }
+    @keyframes cardToggleBottom {
+      0%, 100% { transform: perspective(420px) rotateX(0) scale(1); filter: brightness(1); }
+      38% { transform: perspective(420px) rotateX(-11deg) translateY(-3px) scale(.95); filter: brightness(1.65); border-color: var(--player); }
+      72% { transform: perspective(420px) rotateX(3deg) scale(1.02); }
+    }
 
-    .control-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; font-weight: 750; }
-    .slots { letter-spacing: .1em; color: #d7dbea; }
+    .fire-stack {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 5px;
+    }
+    .lane-status {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      border: 0;
+      border-radius: 10px;
+      background: #30384a;
+      font-size: 13px;
+      font-weight: 950;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: filter .12s ease, opacity .12s ease, background .12s ease;
+    }
+    .lane-status.intercept-ready { color: #251e00; background: var(--gold); animation: firePulse .7s infinite alternate; }
+    .lane-status.blocked { color: #858b98; background: #242832; filter: grayscale(1); opacity: .62; animation: none; box-shadow: none; }
+    @keyframes firePulse { to { box-shadow: 0 0 16px #ffd54a99; } }
+
+    .control-meta { display: flex; justify-content: center; align-items: center; color: var(--muted); font-size: 13px; font-weight: 750; }
+    .slots {
+      min-height: 19px;
+      display: grid;
+      place-items: center;
+      color: #67e8a5;
+      font-size: 11px;
+      font-weight: 850;
+      line-height: 1;
+      white-space: nowrap;
+    }
     .slots.full { color: #ff767b; animation: timerPulse .6s infinite alternate; }
     .deck-count { font-variant-numeric: tabular-nums; }
 
@@ -1018,10 +1072,12 @@
       .live-score-delta { width: 40px; font-size: 15px; }
       .timer { min-width: 82px; padding: 5px 11px; font-size: 22px; }
       .tug-track { height: 21px; }
-      .tug-marker { width: 32px; height: 32px; font-size: 14px; }
+      .tug-marker { width: 34px; height: 34px; }
+      .finish-flag { font-size: 27px; }
       .opponent-strip { min-height: 43px; }
       .mini-card { height: 32px; }
-      .card, .fire-btn { min-height: 58px; }
+      .hand-row { min-height: 121px; }
+      .card { min-height: 58px; }
       .control-meta { font-size: 11px; }
     }
 
@@ -1121,7 +1177,7 @@
           <div id="tugFillA" class="tug-fill a"></div>
           <div id="tugFillB" class="tug-fill b"></div>
           <div class="tug-midline"></div>
-          <div id="tugMarker" class="tug-marker">◆</div>
+          <div id="tugMarker" class="tug-marker"><span class="finish-flag">🏁</span></div>
         </div>
       </header>
 
@@ -1144,14 +1200,15 @@
             <button class="card" data-player="A" data-slot="0"></button>
             <button class="card" data-player="A" data-slot="1"></button>
             <div class="fire-stack">
-              <button class="fire-btn" data-player="A" data-lane="0">轨 1</button>
-              <button class="fire-btn" data-player="A" data-lane="1">轨 2</button>
+              <div class="lane-status" data-player="A" data-lane="0">轨1 · 发射</div>
+              <span id="slotsA" class="slots">进攻名额 ●●</span>
+              <div class="lane-status" data-player="A" data-lane="1">轨2 · 发射</div>
             </div>
             <button class="card" data-player="A" data-slot="2"></button>
             <button class="card" data-player="A" data-slot="3"></button>
           </div>
           <div id="hintA" class="player-hint" role="status" aria-live="polite"></div>
-          <div class="control-meta"><span id="slotsA" class="slots">进攻名额 ●●</span><span id="deckA" class="deck-count">牌库 20</span></div>
+          <div class="control-meta"><span id="deckA" class="deck-count">牌库 20</span></div>
         </section>
 
         <section class="player-controls b" data-player="B">
@@ -1159,14 +1216,15 @@
             <button class="card" data-player="B" data-slot="0"></button>
             <button class="card" data-player="B" data-slot="1"></button>
             <div class="fire-stack">
-              <button class="fire-btn" data-player="B" data-lane="0">轨 1</button>
-              <button class="fire-btn" data-player="B" data-lane="1">轨 2</button>
+              <div class="lane-status" data-player="B" data-lane="0">轨1 · 发射</div>
+              <span id="slotsB" class="slots">进攻名额 ●●</span>
+              <div class="lane-status" data-player="B" data-lane="1">轨2 · 发射</div>
             </div>
             <button class="card" data-player="B" data-slot="2"></button>
             <button class="card" data-player="B" data-slot="3"></button>
           </div>
           <div id="hintB" class="player-hint" role="status" aria-live="polite"></div>
-          <div class="control-meta"><span id="slotsB" class="slots">进攻名额 ●●</span><span id="deckB" class="deck-count">牌库 20</span></div>
+          <div class="control-meta"><span id="deckB" class="deck-count">牌库 20</span></div>
         </section>
       </div>
     </section>
@@ -1220,7 +1278,7 @@
         </div>
         <div class="rule-row">
           <div class="rule-tag neutral">进攻</div>
-          <div class="rule-copy">自己在场上的进攻单位<strong>最多 2 个</strong>。没有冷却——位置空出来就能马上再出。</div>
+          <div class="rule-copy">点击任一卡牌的<strong>上方发往轨道 1</strong>、<strong>下方发往轨道 2</strong>；卡牌中间只显示数字，不响应点击。中间状态格只显示「发射／拦截 ×N」，不能点击。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag intercept">拦截</div>
@@ -1233,7 +1291,7 @@
       </div>
       <div class="rules-notes">
         <div><strong>卡池：</strong>0.2、0.25、0.3、0.4、0.6、0.7、0.75、0.8。每张牌的形态在抽牌时随机，范围由首页题型决定；一般模式按 <strong>H</strong> 切换明牌／暗牌。</div>
-        <div><strong>单人测试快捷键：</strong>A 选牌 <strong>1 2 3 4</strong>、发射 <strong>Q W</strong>　｜　B 选牌 <strong>7 8 9 0</strong>、发射 <strong>I O</strong></div>
+        <div><strong>单人测试快捷键：</strong>A 每张牌轨1用 <strong>1 2 3 4</strong>、轨2用 <strong>Q W E R</strong>　｜　B 每张牌轨1用 <strong>7 8 9 0</strong>、轨2用 <strong>U I O P</strong></div>
       </div>
     </div>
   </div>
@@ -1289,6 +1347,18 @@
       A: firstQuery(['playerA', 'playerAName', 'nameA', 'player1', 'player1Name', 'p1']) || '玩家 A',
       B: firstQuery(['playerB', 'playerBName', 'nameB', 'player2', 'player2Name', 'p2']) || '玩家 B'
     });
+    const CARD_KEY_HINTS = Object.freeze({
+      A: Object.freeze([['1', 'Q'], ['2', 'W'], ['3', 'E'], ['4', 'R']]),
+      B: Object.freeze([['7', 'U'], ['8', 'I'], ['9', 'O'], ['0', 'P']])
+    });
+    const CARD_LANE_KEYS = Object.freeze(Object.fromEntries(
+      Object.entries(CARD_KEY_HINTS).flatMap(([player, pairs]) =>
+        pairs.flatMap(([topKey, bottomKey], slot) => [
+          [topKey.toLowerCase(), [player, slot, 0]],
+          [bottomKey.toLowerCase(), [player, slot, 1]]
+        ])
+      )
+    ));
     const settings = { forms: isTournament ? 'D' : 'B', speed: '14', reveal: false };
 
     let game = null;
@@ -1349,7 +1419,6 @@
         hand: Array(CONFIG.HAND).fill(null),
         deck: buildDeck(),
         discard: [],
-        selected: null,
         drawQueue: [],
         lastInputs: new Map(),
         stats: newStats()
@@ -1468,12 +1537,45 @@
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (!game?.running || game.phase !== 'playing') return;
       const btn = e.currentTarget;
-      const player = game.players[btn.dataset.player];
-      const slot = Number(btn.dataset.slot);
+      const rect = btn.getBoundingClientRect();
+      const verticalRatio = (e.clientY - rect.top) / Math.max(1, rect.height);
+      const lane = verticalRatio < .4 ? 0 : verticalRatio > .6 ? 1 : null;
+      if (lane === null) return;
+      playCard(btn.dataset.player, Number(btn.dataset.slot), lane, btn);
+    }
+
+    function playCard(playerId, slot, lane, sourceBtn = null) {
+      const player = game.players[playerId];
       if (!player.hand[slot] || !inputAllowed(player, `card:${slot}`)) return;
-      player.selected = player.selected === slot ? null : slot;
-      renderControls(player.id);
-      playTone('select');
+
+      const threats = activeThreats(playerId, lane);
+      const isIntercept = threats.length > 0;
+      if (!isIntercept && attackCount(playerId) >= CONFIG.UNIT_CAP) {
+        showPlayerHint(playerId, '进攻名额已满');
+        playTone('blocked');
+        return;
+      }
+
+      const card = player.hand[slot];
+      player.hand[slot] = null;
+      player.discard.push(card.value);
+      player.drawQueue.push({ slot, readyAt: nowMs() + CONFIG.DRAW_DELAY_MS });
+
+      if (isIntercept) {
+        threats[0].interceptionUsed = true;
+        player.stats.interceptShots++;
+      }
+      player.stats.totalShots++;
+      spawnUnit({ owner: playerId, lane, card, kind: isIntercept ? 'intercept' : 'attack' });
+      playTone('launch');
+
+      const cardButton = sourceBtn || $(`.card[data-player="${playerId}"][data-slot="${slot}"]`);
+      if (cardButton) {
+        cardButton.disabled = true;
+        showCardToggle(cardButton, lane);
+      }
+      renderLaneStatusAndMeta(playerId);
+      setTimeout(() => renderControls(playerId), 180);
     }
 
     function activeThreats(playerId, lane = null) {
@@ -1486,52 +1588,11 @@
       return game.units.filter(u => !u.removed && u.owner === playerId && u.kind === 'attack').length;
     }
 
-    function handleFire(e) {
-      e.preventDefault();
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (!game?.running || game.phase !== 'playing') return;
-      const btn = e.currentTarget;
-      const playerId = btn.dataset.player;
-      const player = game.players[playerId];
-      const lane = Number(btn.dataset.lane);
-      if (!inputAllowed(player, `fire:${lane}`)) return;
-      if (player.selected === null || !player.hand[player.selected]) {
-        showPlayerHint(playerId, '先选一张牌');
-        playTone('blocked');
-        return;
-      }
-
-      const threats = activeThreats(playerId, lane);
-      const isIntercept = threats.length > 0;
-      if (!isIntercept && attackCount(playerId) >= CONFIG.UNIT_CAP) {
-        showPlayerHint(playerId, '进攻名额已满');
-        playTone('blocked');
-        return;
-      }
-
-      const card = player.hand[player.selected];
-      const slot = player.selected;
-      player.hand[slot] = null;
-      player.selected = null;
-      player.discard.push(card.value);
-      player.drawQueue.push({ slot, readyAt: nowMs() + CONFIG.DRAW_DELAY_MS });
-
-      if (isIntercept) {
-        threats[0].interceptionUsed = true;
-        player.stats.interceptShots++;
-      }
-      player.stats.totalShots++;
-      spawnUnit({ owner: playerId, lane, card, kind: isIntercept ? 'intercept' : 'attack' });
-      playTone('launch');
-      renderControls(playerId);
-      showFireFeedback(btn);
-    }
-
-    function showFireFeedback(btn) {
-      btn.classList.remove('fire-success');
+    function showCardToggle(btn, lane) {
+      btn.classList.remove('card-toggle-top', 'card-toggle-bottom');
       void btn.offsetWidth;
-      btn.classList.add('fire-success');
-      setTimeout(() => btn.classList.remove('fire-success'), 430);
+      btn.classList.add(lane === 0 ? 'card-toggle-top' : 'card-toggle-bottom');
+      setTimeout(() => btn.classList.remove('card-toggle-top', 'card-toggle-bottom'), 380);
     }
 
     function spawnUnit({ owner, lane, card, kind, x = playerStart(owner), born = nowMs() }) {
@@ -1915,7 +1976,6 @@
         game.liveScores = scores;
       }
 
-      $('#tugMarker').textContent = leader === 'tie' ? '◆' : leader === 'A' ? '▶' : '◀';
     }
 
     function showScoreDelta(playerId, delta) {
@@ -1937,23 +1997,32 @@
       $$(`.card[data-player="${playerId}"]`).forEach(btn => {
         const slot = Number(btn.dataset.slot);
         const card = player.hand[slot];
+        const [topKey, bottomKey] = CARD_KEY_HINTS[playerId][slot];
         btn.classList.toggle('empty', !card);
-        btn.classList.toggle('selected', player.selected === slot);
         btn.disabled = !card;
-        btn.innerHTML = card ? `<span>${formLabelHtml(card)}</span><span class="kind">${FORM_NAMES[card.form]}</span>` : '';
-        if (card) btn.setAttribute('aria-label', `${formLabel(card)} ${FORM_NAMES[card.form]}`);
+        btn.innerHTML = card
+          ? `<span class="card-zone-label top" aria-hidden="true">${topKey}</span><span class="card-value">${formLabelHtml(card)}</span><span class="card-zone-label bottom" aria-hidden="true">${bottomKey}</span>`
+          : '';
+        if (card) btn.setAttribute('aria-label', `${formLabel(card)} ${FORM_NAMES[card.form]}，点击上方发射到轨道 1，点击下方发射到轨道 2`);
         else btn.removeAttribute('aria-label');
       });
 
+      renderLaneStatusAndMeta(playerId);
+    }
+
+    function renderLaneStatusAndMeta(playerId) {
+      const player = game.players[playerId];
       const attacks = attackCount(playerId);
-      $$(`.fire-btn[data-player="${playerId}"]`).forEach(btn => {
-        const laneIndex = Number(btn.dataset.lane);
+      $$(`.lane-status[data-player="${playerId}"]`).forEach(status => {
+        const laneIndex = Number(status.dataset.lane);
         const laneThreats = activeThreats(playerId, laneIndex);
         const canUse = laneThreats.length > 0 || attacks < CONFIG.UNIT_CAP;
-        btn.classList.toggle('intercept-ready', laneThreats.length > 0);
-        btn.classList.toggle('blocked', !canUse);
+        status.classList.toggle('intercept-ready', laneThreats.length > 0);
+        status.classList.toggle('blocked', !canUse);
         const laneNumber = laneIndex + 1;
-        btn.textContent = laneThreats.length ? `拦截 ×${laneThreats.length} · 轨${laneNumber}` : `发射 · 轨${laneNumber}`;
+        const actionText = laneThreats.length ? `拦截 ×${laneThreats.length}` : '发射';
+        status.textContent = `轨${laneNumber} · ${actionText}`;
+        status.setAttribute('aria-label', `轨道 ${laneNumber}：${actionText}`);
       });
 
       const slotEl = $('#slots' + playerId);
@@ -2066,12 +2135,6 @@
       else if (kind === 'win') { tone(392, .18, 'sine', .05); tone(523, .18, 'sine', .05, .15); tone(659, .3, 'sine', .05, .3); }
     }
 
-    function triggerGameControl(selector) {
-      const control = $(selector);
-      if (!control || control.disabled) return;
-      control.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', isPrimary: true }));
-    }
-
     function handleKeyboard(e) {
       if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
       const key = e.key.toLowerCase();
@@ -2093,25 +2156,15 @@
       }
 
       if (!game?.running || game.phase !== 'playing') return;
-      const cardKeys = {
-        '1': ['A', 0], '2': ['A', 1], '3': ['A', 2], '4': ['A', 3],
-        '7': ['B', 0], '8': ['B', 1], '9': ['B', 2], '0': ['B', 3]
-      };
-      const fireKeys = { q: ['A', 0], w: ['A', 1], i: ['B', 0], o: ['B', 1] };
-      if (cardKeys[key]) {
+      if (CARD_LANE_KEYS[key]) {
         e.preventDefault();
-        const [player, slot] = cardKeys[key];
-        triggerGameControl(`.card[data-player="${player}"][data-slot="${slot}"]`);
-      } else if (fireKeys[key]) {
-        e.preventDefault();
-        const [player, lane] = fireKeys[key];
-        triggerGameControl(`.fire-btn[data-player="${player}"][data-lane="${lane}"]`);
+        const [player, slot, lane] = CARD_LANE_KEYS[key];
+        playCard(player, slot, lane);
       }
     }
 
     $$('.choice').forEach(btn => btn.addEventListener('click', applySetting));
     $$('.card').forEach(btn => btn.addEventListener('pointerdown', handleCard));
-    $$('.fire-btn').forEach(btn => btn.addEventListener('pointerdown', handleFire));
     $('#startBtn').addEventListener('click', resetGame);
     $('#rematchBtn').addEventListener('click', resetGame);
     $('#settingsBtn').addEventListener('click', () => { showScreen('setupScreen'); initSettings(); });
