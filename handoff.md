@@ -23,17 +23,16 @@ score_format: number
 双方在共享双轨战场上发射分数、小数或百分比数字牌，通过等值转换、凑成 1 与 `1 − x`
 削甲来进攻和防守。正式中文名称与项目文件均已统一为「等值交易战」。
 
-当前项目已经进入可试玩、持续微调阶段：
+当前项目已经进入已上线、持续微调阶段：
 
 - 主程序：`index.html`，自包含 HTML/CSS/JavaScript，无外部运行依赖
 - 当前 GDD：`等值交易战-GDD-v1.2.md`，内容为 v1.2 实现同步版
 - 本交接文件：`handoff.md`
 - GitHub：`https://github.com/bklim1987/equiv-clash`，公开仓库，生产分支 `main`
-- 已推送基线提交：`9ff921d Publish Equivalence Clash`
-- 本次 GDD 与 handoff 更新目前是本地后续改动，除非另行执行 commit/push，否则不在上述基线提交中
-- 目标部署：Cloudflare Pages，GitHub 自动部署
-- 本项目不是 VIT，不加入标注工具或 VIT 专用界面
-- 近期本地改动：儿童化首页、OG 缩图与正式图片 URL，以及等值抵消动画均已加入；除非另行 commit/push，否则仍只存在于当前工作区
+- 当前生产提交：`6924ae4 加入先备教学入口并更新 Tournament 参数`
+- 生产地址：`https://equiv-clash.bklim.app`；Cloudflare Pages 备用地址：`https://equiv-clash.pages.dev`
+- 部署方式：Cloudflare Pages 连接 GitHub `main` 自动部署
+- 游戏主体不是 VIT；`learning/` 是独立的 VIT 先备教学模块，保留批注工具与可编辑源码
 
 关键设计原则：数学判断必须发生在出牌循环中；玩家需要读取对手的数，而不是依靠颜色或图案。
 
@@ -306,12 +305,12 @@ players: [{ side: A, score: scoreA }, { side: B, score: scoreB }]
 - [x] 双方结算数据和更新后的次数统计
 - [x] Tournament 参数锁定、姓名带入、恒和分数与单次消息防护
 - [x] GitHub `main` 已建立并推送可运行基线
-- [ ] 用户在 Cloudflare Pages 完成 Git integration 首次部署
+- [x] Cloudflare Pages Git integration、自动部署与自定义域名上线
 - [ ] 真实教室大屏上验证双人同时触控、44px 点击目标与误触率
 - [ ] 在 Tournament Hub 宿主中验证姓名参数与 `tournamentMatchEnd`
 - [ ] 完成至少一轮真实课堂数据观察，再决定是否调整 14/20 秒速度和手牌有解率
 
-Cloudflare Pages 建议配置：
+Cloudflare Pages 当前配置：
 
 ```text
 Framework preset: None
@@ -338,7 +337,6 @@ Environment variables: 无
 
 未决事项：
 
-- Cloudflare Pages 首次 GitHub 自动部署是否成功及最终 `pages.dev` URL
 - 真实大屏双人同时触控表现
 - Tournament Hub 端到端集成结果
 - 「平均应对」是否继续保留为发射时间差平均值；目前实现仍保留
