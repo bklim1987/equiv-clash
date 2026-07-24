@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf6">
+  <title>等值侦察训练营</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <div class="paper-shell">
+    <header class="topbar">
+      <div class="brand"><span class="drop">◆</span><span>等值侦察训练营</span></div>
+      <div class="progress" aria-label="学习进度"><span id="progressFill"></span></div>
+      <div class="page-counter"><b id="pageNow">1</b> / 5</div>
+      <button class="icon-btn" id="fullscreenBtn" aria-label="全屏">⛶ <span>全屏</span></button>
+    </header>
+
+    <main id="book" aria-live="polite">
+      <section class="page active" data-page="1" aria-labelledby="p1-title">
+        <div class="page-grid hero-grid">
+          <div class="copy-block">
+            <div class="eyebrow">互动数学小书 · 游戏先备训练</div>
+            <h1 id="p1-title">同一块涂色<br><mark>能有几种写法？</mark></h1>
+            <p class="lead">分数、小数、百分比看起来不同，它们会不会表示同一个数？</p>
+            <div class="prediction-card">
+              <b>先猜一猜：</b><span>右边三张卡表示的大小怎样？</span>
+              <div class="choice-row" id="p1Choices">
+                <button data-answer="different">大小不同</button>
+                <button data-answer="same">写法不同，大小相同</button>
+                <button data-answer="unsure">还不能确定</button>
+              </div>
+              <p class="feedback" id="p1Feedback" role="status">先保留你的判断，下一页亲手验证。</p>
+            </div>
+          </div>
+          <div class="hero-art equivalence-hero">
+            <div class="hero-board" id="heroBoard" aria-label="涂色40格的百格图"></div>
+            <div class="hero-equals" aria-hidden="true">＝</div>
+            <div class="hero-representations" aria-label="40%的三种等值写法">
+              <div class="sketch-card coral-card">40%</div>
+              <div class="sketch-card blue-card">0.40</div>
+              <div class="sketch-card amber-card">
+                <span class="stacked-fraction"><span>2</span><span>5</span></span>
+              </div>
+            </div>
+            <div class="sticker">先观察<br>再验证！</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="2" aria-labelledby="p2-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">核心实验 · 拖动验证</div><h2 id="p2-title">写法在变，大小不变</h2></div>
+          <div class="core-note">同一个数 · 三种名字</div>
+        </div>
+        <div class="equivalence-layout">
+          <div class="board-zone">
+            <div class="hundred-board" id="hundredBoard" aria-label="百格图，当前涂色40格"></div>
+            <div class="board-caption" aria-label="百格图涂色占比">
+              <span class="stacked-fraction large"><span id="boardNumerator">40</span><span>100</span></span>
+              <small>百格图永远从“几/100”出发</small>
+            </div>
+          </div>
+          <div class="equivalence-panel">
+            <div class="representation-grid">
+              <article class="representation-card" data-representation="percent">
+                <div class="representation-top"><span>百分比 <small>Percentage</small></span><button class="eye-btn" data-toggle="percent" aria-pressed="false" aria-label="隐藏百分比">◉</button></div>
+                <div class="representation-content" id="percentValue">40%</div><div class="masked-value" aria-hidden="true">？</div>
+              </article>
+              <article class="representation-card" data-representation="decimal">
+                <div class="representation-top"><span>小数 <small>Decimal</small></span><button class="eye-btn" data-toggle="decimal" aria-pressed="false" aria-label="隐藏小数">◉</button></div>
+                <div class="representation-content equation-line"><span id="decimalHundredth">0.40</span><span id="decimalEquality">＝</span><span id="decimalSimple">0.4</span></div><div class="masked-value" aria-hidden="true">？</div>
+              </article>
+              <article class="representation-card" data-representation="fraction">
+                <div class="representation-top"><span>分数 <small>Fraction</small></span><button class="eye-btn" data-toggle="fraction" aria-pressed="false" aria-label="隐藏分数">◉</button></div>
+                <div class="representation-content equation-line"><span class="stacked-fraction"><span id="fractionRawN">40</span><span>100</span></span><span id="fractionEquality">＝</span><span class="stacked-fraction" id="fractionReduced"><span id="fractionReducedN">2</span><span id="fractionReducedD">5</span></span><span id="fractionWhole"></span></div><div class="masked-value" aria-hidden="true">？</div>
+              </article>
+            </div>
+            <label class="slider-prompt" for="valueSlider">拖动滑杆，观察四种表示怎样同步改变</label>
+            <input id="valueSlider" type="range" min="0" max="100" step="1" value="40" aria-valuetext="40格，40%">
+            <div class="range-ends"><span>0</span><span>50</span><span>100</span></div>
+            <div class="game-values" aria-label="游戏重点数值">
+              <span>游戏重点：</span>
+              <button data-value="20">20</button><button data-value="25">25</button><button data-value="30">30</button><button data-value="40" class="active">40</button>
+              <button data-value="60">60</button><button data-value="70">70</button><button data-value="75">75</button><button data-value="80">80</button>
+            </div>
+            <div class="panel-actions"><button class="text-btn" id="showAllRepresentations">全部显示</button><button class="text-btn" id="resetValue">回到40</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="3" aria-labelledby="p3-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">补成一个整体</div><h2 id="p3-title">它还差多少才到1？</h2></div>
+          <div class="core-note">两个数合起来＝1</div>
+        </div>
+        <div class="complement-layout">
+          <div class="complement-board-card">
+            <div class="complement-board" id="complementBoard" aria-label="40格与60格合起来填满百格图"></div>
+            <div class="complement-board-equation" aria-label="40/100加60/100等于100/100等于1">
+              <span class="equation-term selected-key"><i></i><span class="stacked-fraction"><span id="leftHundredCount">40</span><span>100</span></span></span>
+              <strong>＋</strong>
+              <span class="equation-term partner-key"><i></i><span class="stacked-fraction"><span id="rightHundredCount">60</span><span>100</span></span></span>
+              <strong>＝</strong>
+              <span class="stacked-fraction whole-fraction"><span>100</span><span>100</span></span>
+              <strong>＝</strong><b class="whole-one">1</b>
+            </div>
+            <div class="pair-buttons" id="pairButtons">
+              <button data-left="20">20 ↔ 80</button><button data-left="25">25 ↔ 75</button><button data-left="30">30 ↔ 70</button><button data-left="40" class="active">40 ↔ 60</button>
+            </div>
+          </div>
+          <div class="pair-stage">
+            <button class="value-card cycle-card" id="pairLeftCard" data-side="left" aria-label="切换左边加数的写法"></button>
+            <div class="operator">＋</div>
+            <button class="value-card cycle-card" id="pairRightCard" data-side="right" aria-label="切换右边加数的写法"></button>
+            <div class="operator">＝</div>
+            <div class="whole-card">1</div>
+            <div class="cycle-hint">点任意一张数卡，循环切换「分数 · 小数 · 百分比」</div>
+            <p class="pair-reason" id="pairReason">无论换成哪种写法，两个加数仍然合成1</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="4" aria-labelledby="p4-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">碰撞预测 · 先判断再出牌</div><h2 id="p4-title">面对来牌，你会怎样回应？</h2></div>
+          <div class="core-note">一样大？还是补成1？</div>
+        </div>
+        <div class="collision-layout">
+          <div class="collision-board">
+            <div class="lane">
+              <div class="incoming-wrap"><small>来牌</small><div class="battle-card incoming" id="incomingCard"></div></div>
+              <div class="travel-line"><span>▶</span><i></i><b>碰撞点</b></div>
+              <div class="collision-result" id="collisionResult" aria-live="polite"><span>先读来牌，再从手牌中选择。</span></div>
+            </div>
+            <div class="hand-zone"><b>你的手牌</b><div class="hand-cards" id="handCards"></div></div>
+            <div class="round-control"><span id="collisionProgress">第1组 / 3</span><button class="action-btn" id="nextCollision">下一组</button></div>
+          </div>
+          <aside class="rule-stack" aria-label="碰撞结果分类">
+            <div class="rule-card" data-outcome="equivalent">
+              <div class="rule-title"><span class="rule-symbol green">＝</span><span><b>数值一样</b><small>等值抵消</small></span></div>
+              <div class="rule-demo demo-cancel" aria-label="等值抵消动画" hidden>
+                <span class="demo-unit left-unit">0.6</span><span class="demo-flash">＝</span><span class="demo-unit right-unit">60%</span>
+              </div>
+            </div>
+            <div class="rule-card" data-outcome="complement">
+              <div class="rule-title"><span class="rule-symbol gold">1</span><span><b>合起来是1</b><small>凑整反弹</small></span></div>
+              <div class="rule-demo demo-bounce" aria-label="凑整反弹动画" hidden>
+                <span class="demo-unit left-unit">0.4</span><span class="demo-gold">1.0</span><span class="demo-unit right-unit">60%</span>
+              </div>
+            </div>
+            <div class="rule-card" data-outcome="miss">
+              <div class="rule-title"><span class="rule-symbol neutral">↔</span><span><b>两者都不是</b><small>错身而过</small></span></div>
+              <div class="rule-demo demo-pass" aria-label="错身而过动画" hidden>
+                <span class="demo-unit left-unit">0.2</span><span class="demo-cross">×</span><span class="demo-unit right-unit">0.7</span>
+              </div>
+            </div>
+            <p class="rule-prompt" id="rulePrompt">先选择一张手牌<br><small>这里只演示这次的碰撞结果</small></p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" data-page="5" aria-labelledby="p5-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">最后一步 · 反过来想</div><h2 id="p5-title">金刚被削甲后，还剩多少？</h2></div>
+          <div class="core-note">1 − x 还是同一组补数</div>
+        </div>
+        <div class="gold-layout">
+          <div class="gold-stage">
+            <div class="gold-unit"><span>1.0</span><small>金刚</small></div>
+            <div class="impact">⚡</div>
+            <div class="strip-card" id="stripCard"></div>
+            <div class="gold-equation">1 − <span id="stripEquationValue">0.3</span> ＝ <b id="stripUnknown">？</b></div>
+          </div>
+          <div class="strip-quiz">
+            <div class="quiz-top"><b>选择剩下的数</b><span id="stripProgress">第1题 / 3</span></div>
+            <div class="strip-options" id="stripOptions"></div>
+            <p class="feedback" id="stripFeedback" role="status">想一想：谁和这张牌合起来刚好是1？</p>
+            <button class="action-btn" id="nextStrip">下一题</button>
+          </div>
+          <aside class="final-note">
+            <b>进入游戏前，只问两个问题</b>
+            <ol><li>它们<strong>一样大</strong>吗？</li><li>它们能<strong>补成1</strong>吗？</li></ol>
+            <p>看懂写法，再决定出哪张牌。</p>
+            <div class="ready-seal" id="readySeal">训练中<small>完成三题即可过关</small></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="book-nav"><button id="prevBtn" disabled>← 上一页</button><div class="page-dots" id="pageDots" aria-label="选择页面"></div><button id="nextBtn">下一页 →</button></footer>
+  </div>
+
+  <div class="annotation-palette collapsed" id="annotationPalette">
+    <button class="palette-handle" id="paletteHandle" aria-label="打开或移动批注工具" aria-expanded="false"><span class="grip">⋮⋮</span><span>✎ 批注</span><i class="toggle-arrow">▾</i></button>
+    <button id="penBtn" aria-pressed="false" title="画笔">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 21l2-6L19 4l5 5-11 11-7 1z"/><path d="M8 15l5 5"/></svg><span>画笔</span>
+    </button>
+    <button id="eraserBtn" aria-pressed="false" title="橡皮">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 18L15 6l8 7-9 10H9z"/><path d="M14 23h10"/></svg><span>橡皮</span>
+    </button>
+    <button id="clearBtn" title="清除全部标注">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8 9h13l-1 15H9z"/><path d="M6 9h17M11 9V5h7v4M12 13v7M17 13v7"/></svg><span>清除全部标注</span>
+    </button>
+  </div>
+  <canvas id="annotationCanvas" aria-label="课堂标注画布"></canvas>
+  <div class="tool-cursor" id="toolCursor" aria-hidden="true"></div>
+  <div class="sr-only" id="liveStatus" aria-live="assertive"></div>
+  <script>/*__INLINE_ANNOTATION__*/</script>
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>

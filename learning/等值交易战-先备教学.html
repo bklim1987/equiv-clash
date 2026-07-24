@@ -1,0 +1,1416 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fffdf6">
+  <title>等值侦察训练营</title>
+  <style>:root{
+  --ink:#263238;--paper:#fffdf6;--paper2:#f7f0df;--coral:#ef6b62;--blue:#54a9d8;
+  --amber:#f0b64c;--green:#4f9b78;--yellow:#ffdf70;--line:#34454c;
+  --shadow:0 10px 0 rgba(52,69,76,.13);
+  font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink)
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#d9cfb9}
+button,input{font:inherit;color:inherit}
+button{min-height:44px}
+.paper-shell{
+  height:100vh;min-width:900px;display:grid;grid-template-rows:64px 1fr 62px;position:relative;
+  background:var(--paper);
+  background-image:
+    linear-gradient(rgba(84,169,216,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(84,169,216,.055) 1px,transparent 1px),
+    radial-gradient(circle at 20% 10%,rgba(240,182,76,.08),transparent 32%);
+  background-size:28px 28px,28px 28px,100% 100%
+}
+.paper-shell:before{content:"";position:absolute;inset:8px;border:2px solid rgba(52,69,76,.17);border-radius:16px;pointer-events:none}
+.topbar{display:grid;grid-template-columns:auto minmax(160px,360px) auto auto;align-items:center;gap:20px;padding:11px 28px 6px;z-index:4}
+.brand{font-weight:900;white-space:nowrap}.drop{color:var(--blue);display:inline-block;transform:rotate(45deg);margin-right:8px}
+.progress{height:9px;border:2px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.progress span{height:100%;width:20%;display:block;background:linear-gradient(90deg,var(--amber),#ffd668);transition:width .35s}
+.page-counter{font-size:14px}.page-counter b{font-size:20px}
+.icon-btn,.book-nav button,.choice-row button,.action-btn,.eye-btn,.game-values button,.pair-buttons button,.hand-cards button,.strip-options button,.annotation-palette button{
+  border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800;cursor:pointer;
+  box-shadow:0 3px 0 var(--line);transition:transform .12s,box-shadow .12s,background .2s
+}
+.icon-btn:active,.book-nav button:active,.choice-row button:active,.action-btn:active,.game-values button:active,.pair-buttons button:active,.hand-cards button:active,.strip-options button:active,.annotation-palette button:active{
+  transform:translateY(3px);box-shadow:none
+}
+.icon-btn span{font-size:13px}
+main{min-height:0;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;padding:20px clamp(36px,5vw,84px) 12px;opacity:0;transform:translateX(26px);pointer-events:none;transition:opacity .24s,transform .24s}
+.page.active{opacity:1;transform:none;pointer-events:auto}
+.page-grid{height:100%;display:grid}
+.hero-grid{grid-template-columns:.92fr 1.08fr;align-items:center;gap:3vw}
+.eyebrow{display:inline-block;color:#47636b;font-weight:900;letter-spacing:.12em;border-bottom:5px solid rgba(255,214,104,.72);margin-bottom:8px}
+.copy-block h1{font-family:"KaiTi","STKaiti",serif;font-size:clamp(46px,5.4vw,82px);line-height:1.06;margin:8px 0 16px;transform:rotate(-1deg)}
+.copy-block h1 mark{display:inline-block;white-space:nowrap;font-size:.84em}
+mark{background:linear-gradient(transparent 54%,rgba(255,214,104,.72) 54% 92%,transparent 92%);color:inherit}
+.lead{font-size:clamp(18px,1.55vw,26px);line-height:1.65;font-weight:700;max-width:650px}
+.prediction-card{background:rgba(255,255,255,.88);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);transform:rotate(.35deg)}
+.prediction-card>b{font-size:19px;margin-right:8px}
+.choice-row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.choice-row button:hover,.hand-cards button:hover,.strip-options button:hover{background:#fff6cf}
+.choice-row button.selected,.hand-cards button.selected,.strip-options button.selected{background:#ffeaa0}
+.feedback{min-height:24px;margin:9px 0 0;font-weight:700;color:#53676c}
+.feedback.good{color:#287452}.feedback.warn{color:#a04d44}
+.section-heading{height:76px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.section-heading h2{font-family:"KaiTi","STKaiti",serif;font-size:clamp(34px,3.3vw,54px);margin:0;line-height:1}
+.section-heading .eyebrow{font-size:13px;margin-bottom:3px}
+.core-note{font-weight:900;background:#cfeadf;border:2px solid var(--line);border-radius:8px;padding:10px 16px;transform:rotate(1deg)}
+.sticker{position:absolute;right:1%;bottom:5%;background:#ffdc68;border:3px solid var(--line);border-radius:50%;padding:18px 12px;text-align:center;font-weight:900;transform:rotate(9deg);box-shadow:4px 5px 0 rgba(52,69,76,.35)}
+.sketch-card{background:#fff;border:3px solid var(--line);border-radius:17px;box-shadow:5px 6px 0 rgba(52,69,76,.18);font-weight:900}
+.coral-card{background:#ffe0dd}.blue-card{background:#dff1f8}.amber-card{background:#fff0bc}
+.stacked-fraction{display:inline-grid;grid-template-rows:auto auto;line-height:1;text-align:center;vertical-align:middle;min-width:1.3em}
+.stacked-fraction>span:first-child{border-bottom:2px solid currentColor;padding:0 .12em .1em}
+.stacked-fraction>span:last-child{padding:.1em .12em 0}
+.stacked-fraction.large{font-size:34px}.stacked-fraction.tiny{font-size:.9em;min-width:1.2em}
+.hidden{display:none!important}
+.text-btn{border:0;background:transparent;box-shadow:none!important;text-decoration:underline;padding:7px;cursor:pointer;font-weight:800;min-height:44px}
+.action-btn{background:var(--yellow)!important}
+.action-btn:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+
+/* Page 1 */
+.equivalence-hero{position:relative;height:min(67vh,610px);display:grid;grid-template-columns:1fr 70px .72fr;align-items:center;gap:18px}
+.hero-board{width:min(39vw,430px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:3px;padding:10px;background:#fff;border:5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);transform:rotate(-1deg)}
+.hero-board i{background:#d8edf6;border-radius:2px}.hero-board i.filled{background:var(--coral);transform:scale(.94)}
+.hero-equals{font:900 58px "KaiTi";text-align:center}
+.hero-representations{display:grid;gap:18px}
+.hero-representations .sketch-card{min-height:92px;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,3vw,46px)}
+.hero-representations .sketch-card:nth-child(1){transform:rotate(2deg)}.hero-representations .sketch-card:nth-child(2){transform:rotate(-1deg)}.hero-representations .sketch-card:nth-child(3){transform:rotate(1deg)}
+
+/* Page 2 */
+.equivalence-layout{height:calc(100% - 88px);display:grid;grid-template-columns:minmax(330px,.84fr) 1.36fr;gap:4vw;align-items:center}
+.board-zone{text-align:center}
+.hundred-board{width:min(47vh,410px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:2px;padding:9px;background:#fff;border:4px solid var(--line);border-radius:15px;box-shadow:var(--shadow);transform:rotate(-.7deg)}
+.hundred-board i{background:#d8edf6;border-radius:2px;transition:background .12s,transform .12s}.hundred-board i.filled{background:var(--coral);transform:scale(.94)}
+.board-caption{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px auto 0;font-weight:900}
+.board-caption small{color:#60767d;text-align:left;max-width:160px}
+.equivalence-panel{background:rgba(255,255,255,.87);border:3px solid var(--line);border-radius:20px;padding:14px 18px;box-shadow:var(--shadow)}
+.representation-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.representation-card{min-height:126px;position:relative;border:2.5px solid var(--line);border-radius:16px;padding:10px;background:#fff}
+.representation-card:nth-child(1){transform:rotate(-.4deg);background:#fff1d0}.representation-card:nth-child(2){transform:rotate(.35deg);background:#e9f5fa}.representation-card:nth-child(3){transform:rotate(-.25deg);background:#e9f4ee}
+.representation-top{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:2px dashed #aeb8b9;padding-bottom:5px;font-weight:900}
+.representation-top small{display:block;font:700 10px/1.1 system-ui,sans-serif;color:#64777c}
+.eye-btn{min-width:44px;width:44px;padding:3px;box-shadow:none;font-size:20px}
+.representation-card.masked .eye-btn{background:var(--yellow)}
+.representation-content{height:66px;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,2.1vw,36px);font-weight:900}
+.equation-line{gap:7px;white-space:nowrap}
+.masked-value{display:none;height:66px;align-items:center;justify-content:center;font:900 48px "KaiTi";color:#8a6b22}
+.representation-card.masked .representation-content{display:none}.representation-card.masked .masked-value{display:flex}
+.slider-prompt{display:block;margin:12px 0 2px;font-weight:900}
+#valueSlider{width:100%;height:34px;accent-color:var(--coral);touch-action:none}
+.range-ends{display:flex;justify-content:space-between;margin-top:-6px;font-size:12px;color:#60767d;font-weight:800}
+.game-values{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:5px}
+.game-values>span{font-size:13px;font-weight:900}
+.game-values button{min-width:44px;min-height:38px;padding:5px 8px;box-shadow:none;border-width:1.5px}
+.game-values button.active{background:var(--yellow);transform:rotate(-3deg)}
+.panel-actions{display:flex;justify-content:flex-end;gap:12px;height:38px}
+
+/* Page 3 */
+.complement-layout{height:calc(100% - 92px);display:grid;grid-template-columns:.9fr 1.35fr;gap:38px;align-items:center}
+.complement-board-card,.pair-stage{background:#fff;border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.complement-board-card{padding:14px 18px 16px;transform:rotate(-.35deg)}
+.complement-board{width:min(38vh,300px);aspect-ratio:1;margin:0 auto;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:2px;padding:7px;background:#fff;border:4px solid var(--line);border-radius:13px}
+.complement-board i{border-radius:2px;transition:background .16s,transform .16s}.complement-board i.selected-part{background:var(--coral);transform:scale(.94)}.complement-board i.partner-part{background:var(--blue);transform:scale(.94)}
+.complement-board-equation{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px 0;background:#fff1b8;border-left:5px solid var(--amber);padding:7px 8px;font-size:18px;font-weight:900;white-space:nowrap}
+.equation-term{display:flex;align-items:center}.complement-board-equation i{width:15px;height:15px;border:2px solid var(--line);border-radius:3px;margin-right:5px}.selected-key i{background:var(--coral)}.partner-key i{background:var(--blue)}
+.whole-fraction{color:#765400}.whole-one{font-size:24px;color:#765400}
+.pair-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pair-buttons button{min-height:40px;padding:5px 8px;box-shadow:none}.pair-buttons button.active{background:var(--yellow)}
+.pair-stage{min-height:360px;padding:52px 28px 80px;display:flex;align-items:center;justify-content:center;gap:18px;position:relative;transform:rotate(.3deg)}
+.value-card,.whole-card{min-width:120px;min-height:124px;display:flex;align-items:center;justify-content:center;border:3px solid var(--line);border-radius:16px;background:#fff;font-size:40px;font-weight:900;box-shadow:4px 5px 0 rgba(52,69,76,.16)}
+.value-card{cursor:pointer;position:relative;padding:8px;transition:transform .14s,background .2s}.value-card:hover,.value-card:focus-visible{background:#fff8d4;outline:4px solid rgba(240,182,76,.45);outline-offset:2px}.value-card:after{content:"↻";position:absolute;right:6px;top:3px;font-size:15px;color:#63767b}
+#pairLeftCard{background:#ffe2df}#pairRightCard{background:#dff1f8}.whole-card{background:#fff0ad;color:#8a5d00}
+.value-card.form-swapped{animation:formSwap .28s ease}@keyframes formSwap{50%{transform:rotate(-4deg) scale(1.08)}}
+.operator{font:900 36px "KaiTi"}
+.cycle-hint{position:absolute;top:14px;left:18px;right:18px;text-align:center;color:#53676c;font-size:13px;font-weight:900}
+.pair-reason{position:absolute;left:20px;right:20px;bottom:14px;margin:0;text-align:center;background:#e5f3eb;border-left:5px solid var(--green);padding:8px;font-weight:900}
+
+/* Page 4 */
+.collision-layout{height:calc(100% - 92px);display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:stretch}
+.collision-board{background:rgba(255,255,255,.86);border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;display:grid;grid-template-rows:1fr auto auto}
+.lane{display:grid;grid-template-columns:130px 1fr 270px;align-items:center;gap:16px;min-height:205px;background:#f7f4ea;border:3px dashed #92a1a5;border-radius:16px;padding:18px}
+.incoming-wrap{text-align:center}.incoming-wrap small{display:block;font-weight:900;margin-bottom:7px}
+.battle-card{min-width:105px;min-height:100px;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid var(--line);border-radius:15px;font-size:34px;font-weight:900;box-shadow:5px 6px 0 rgba(52,69,76,.17)}
+.battle-card.incoming{background:#ffe1de}
+.travel-line{display:grid;grid-template-columns:auto 1fr;align-items:center;position:relative}.travel-line>span{font-size:35px;color:var(--coral)}.travel-line>i{border-top:5px solid var(--line)}.travel-line>b{position:absolute;right:0;top:32px;font-size:12px;color:#66777b}
+.collision-result{font-weight:900;line-height:1.5;padding:15px;border-radius:12px;background:#fff;border:2px solid #bac4c6;min-height:100px;display:flex;align-items:center}
+.collision-result>span{display:block;width:100%}.collision-result b{white-space:nowrap}
+.collision-result.good{background:#dff1e8;border-color:var(--green)}.collision-result.gold{background:#fff0b5;border-color:#c79218}.collision-result.warn{background:#f8e3df;border-color:#b76a61}
+.hand-zone{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:15px;margin-top:15px}.hand-zone>b{white-space:nowrap}
+.hand-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hand-cards button{min-height:82px;font-size:24px;box-shadow:3px 4px 0 rgba(52,69,76,.18)}
+.hand-cards button.equivalent-hit{background:#dff1e8}.hand-cards button.complement-hit{background:#ffe79b}.hand-cards button.miss{background:#f2e0dd}
+.round-control{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:10px}.round-control span{font-weight:800}
+.rule-stack{display:flex;flex-direction:column;gap:12px;min-height:0}
+.rule-card{flex:0 0 auto;min-height:0;background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px 13px;box-shadow:var(--shadow);display:grid;grid-template-rows:auto;overflow:hidden;transition:flex .24s,background .24s}
+.rule-card.revealed{flex:1 1 0;grid-template-rows:auto 1fr;background:#fffdf5}
+.rule-title{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:10px}.rule-title b,.rule-title small{display:block}.rule-title b{font-size:19px}.rule-title small{font-size:14px;color:#61757a;margin-top:2px}
+.rule-symbol{width:44px;height:44px;border:3px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:900}
+.rule-symbol.green{background:#dff1e8}.rule-symbol.gold{background:#ffe388}.rule-symbol.neutral{background:#edf0f1}
+.rule-prompt{flex:1;min-height:100px;margin:0;border:3px dashed #b8c2c4;border-radius:16px;display:grid;place-content:center;text-align:center;color:#53676c;font-weight:900;line-height:1.7;background:rgba(255,255,255,.52)}
+.rule-prompt[hidden]{display:none}
+.rule-prompt small{font-weight:700}
+.rule-demo{align-self:stretch;position:relative;min-height:72px;margin-top:5px;border-top:2px dashed #c3cbcd;overflow:hidden}
+.rule-demo:before{content:"";position:absolute;left:12px;right:12px;top:50%;border-top:3px solid #aeb9bc}
+.demo-unit{position:absolute;top:50%;z-index:2;min-width:54px;padding:5px 8px;border:2px solid var(--line);border-radius:9px;background:#fff;font-size:15px;font-weight:900;text-align:center;transform:translateY(-50%)}
+.demo-unit.left-unit{left:5px;background:#ffe2df}.demo-unit.right-unit{right:5px;background:#dff1f8}
+.demo-flash,.demo-gold,.demo-cross{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);font-weight:900;opacity:0}
+.demo-flash{width:42px;height:42px;border:3px solid var(--green);border-radius:50%;display:grid;place-items:center;background:#dff1e8;font-size:22px}
+.demo-gold{width:54px;height:54px;border:3px solid var(--line);border-radius:50%;display:grid;place-items:center;background:#ffdb62;box-shadow:0 0 0 7px rgba(255,219,98,.24);font-size:15px}
+.demo-cross{font-size:22px;color:#6a7b80}
+.demo-cancel.play .left-unit{animation:cancelLeft 4.8s ease-in-out infinite}.demo-cancel.play .right-unit{animation:cancelRight 4.8s ease-in-out infinite}.demo-cancel.play .demo-flash{animation:cancelFlash 4.8s ease-in-out infinite}
+.demo-bounce.play .left-unit{animation:bounceLeft 4.8s ease-in-out infinite}.demo-bounce.play .right-unit{animation:bounceRight 4.8s ease-in-out infinite}.demo-bounce.play .demo-gold{animation:goldAppear 4.8s ease-in-out infinite}
+.demo-pass.play .left-unit{animation:passLeft 4.8s ease-in-out infinite}.demo-pass.play .right-unit{animation:passRight 4.8s ease-in-out infinite}.demo-pass.play .demo-cross{animation:crossAppear 4.8s ease-in-out infinite}
+@keyframes cancelLeft{0%,14%{left:5px;opacity:1}42%{left:calc(50% - 54px);opacity:1}54%,72%{left:calc(50% - 30px);opacity:0}100%{left:5px;opacity:0}}
+@keyframes cancelRight{0%,14%{right:5px;opacity:1}42%{right:calc(50% - 54px);opacity:1}54%,72%{right:calc(50% - 30px);opacity:0}100%{right:5px;opacity:0}}
+@keyframes cancelFlash{0%,40%{opacity:0;transform:translate(-50%,-50%) scale(.5)}50%,67%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes bounceLeft{0%,14%{left:5px;opacity:1}42%{left:calc(50% - 54px);opacity:1}54%,72%{left:calc(50% - 30px);opacity:0}100%{left:5px;opacity:0}}
+@keyframes bounceRight{0%,14%{right:5px;opacity:1}42%{right:calc(50% - 54px);opacity:1}54%,72%{right:calc(50% - 30px);opacity:0}100%{right:5px;opacity:0}}
+@keyframes goldAppear{0%,42%{opacity:0;transform:translate(-50%,-50%) scale(.4)}54%,73%{opacity:1;transform:translate(-50%,-50%) scale(1)}84%,100%{opacity:0;transform:translate(-18%,-50%) scale(.82)}}
+@keyframes passLeft{0%,13%{left:5px}43%{left:calc(50% - 42px)}72%,84%{left:calc(100% - 62px)}100%{left:calc(100% - 62px);opacity:0}}
+@keyframes passRight{0%,13%{right:5px}43%{right:calc(50% - 42px)}72%,84%{right:calc(100% - 62px)}100%{right:calc(100% - 62px);opacity:0}}
+@keyframes crossAppear{0%,35%{opacity:0}43%,60%{opacity:.75}72%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.demo-unit,.demo-flash,.demo-gold,.demo-cross{animation:none!important}.demo-flash,.demo-cross{opacity:1}.demo-gold{opacity:1}.demo-cancel .demo-unit,.demo-bounce .demo-unit{opacity:.28}}
+
+/* Page 5 */
+.gold-layout{height:calc(100% - 92px);display:grid;grid-template-columns:1.05fr .9fr .7fr;gap:24px;align-items:stretch}
+.gold-stage,.strip-quiz,.final-note{background:#fff;border:3px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.gold-stage{position:relative;display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;justify-items:center;padding:28px 20px 90px;overflow:hidden}
+.gold-stage:after{content:"";position:absolute;left:8%;right:8%;top:53%;border-top:5px dashed #9da9ac;z-index:0}
+.gold-unit,.strip-card{z-index:1;width:145px;height:145px;border:4px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:900;box-shadow:7px 8px 0 rgba(52,69,76,.18)}
+.gold-unit{background:#ffd85e;box-shadow:0 0 0 10px rgba(255,216,94,.22),7px 8px 0 rgba(52,69,76,.18)}
+.gold-unit span,.gold-unit small{grid-column:1;grid-row:1}.gold-unit small{align-self:end;margin-bottom:22px;font-size:14px}
+.strip-card{background:#ffe3df;border-radius:16px}.impact{z-index:2;font-size:52px}
+.gold-equation{position:absolute;left:15%;right:15%;bottom:25px;background:#fff1b4;border:3px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:30px;font-weight:900}
+.strip-quiz{padding:20px;transform:rotate(.3deg)}
+.quiz-top{display:flex;justify-content:space-between;border-bottom:2px dashed #b7c0c1;padding-bottom:10px}
+.strip-options{display:grid;gap:12px;margin-top:24px}.strip-options button{text-align:left;font-size:24px;box-shadow:none}
+.strip-options button.correct{background:#dff1e8}.strip-options button.wrong{background:#f8e3df}
+.strip-quiz .action-btn{float:right;margin-top:12px}
+.final-note{padding:24px 20px;transform:rotate(-.4deg)}
+.final-note>b{font:900 26px "KaiTi"}.final-note ol{padding-left:26px;font-size:19px;line-height:2}.final-note p{font-weight:800;color:#53676c}
+.ready-seal{margin:32px auto 0;width:170px;height:120px;border:4px double var(--line);border-radius:50%;background:#fff1b4;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 28px "KaiTi";transform:rotate(-5deg)}
+.ready-seal small{font:700 12px "Microsoft YaHei";margin-top:7px;text-align:center}.ready-seal.complete{background:#d8efe4;color:#287452}
+
+/* Shared navigation and annotation */
+.book-nav{display:flex;align-items:center;justify-content:center;gap:24px;padding:7px 28px 14px;z-index:5}
+.book-nav>button{min-width:125px;background:#fff}.book-nav button:disabled{opacity:.35;cursor:not-allowed}
+.page-dots{display:flex;gap:8px}.page-dots button{width:44px;height:44px;border:2px solid var(--line);border-radius:50%;background:#fff;font-weight:900;cursor:pointer}
+.page-dots button.active{background:var(--amber);transform:rotate(-5deg)}
+.annotation-palette{position:fixed;right:20px;top:78px;display:flex;gap:6px;z-index:101;background:#fff8d7;border:2px solid var(--line);border-radius:12px;padding:6px;box-shadow:4px 5px 0 rgba(52,69,76,.3);touch-action:none}
+.annotation-palette.collapsed{background:#ffed9b}.annotation-palette.collapsed>button:not(.palette-handle){display:none}
+.annotation-palette button{min-height:44px;padding:5px 9px;box-shadow:none;border-width:1.5px;display:flex;align-items:center;gap:5px}
+.annotation-palette button.active{background:#ffdc68}
+.annotation-palette svg{width:24px;height:24px;fill:none;stroke:var(--line);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.palette-handle{cursor:move}.palette-handle span{font-size:12px}.palette-handle .grip{font-size:17px}
+.toggle-arrow{display:inline-block;font-style:normal;transition:transform .2s}.annotation-palette.collapsed .toggle-arrow{transform:rotate(-90deg)}
+#annotationCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:100;pointer-events:none;touch-action:none}
+.tool-cursor{position:fixed;left:0;top:0;width:30px;height:30px;z-index:102;pointer-events:none;display:none;transform:translate(-100px,-100px)}
+.tool-cursor.visible{display:block}.tool-cursor.pen:before{content:"";position:absolute;left:2px;top:1px;width:8px;height:27px;border:2px solid var(--line);border-radius:5px 5px 2px 2px;background:#ffdf70;transform:rotate(43deg);transform-origin:50% 90%}
+.tool-cursor.pen:after{content:"";position:absolute;left:2px;top:20px;width:5px;height:5px;border-radius:50%;background:#d83c34}
+.tool-cursor.eraser:before{content:"";position:absolute;left:2px;top:5px;width:24px;height:16px;border:2px solid var(--line);border-radius:5px;background:linear-gradient(135deg,#ef8c84 0 50%,#fff 50%)}
+.tool-cursor.eraser:after{content:"";position:absolute;left:2px;top:23px;width:24px;border-top:2px dashed #78888c}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media(max-height:760px){
+  .page{padding-top:8px}.section-heading{height:60px}.section-heading h2{font-size:36px}
+  .hundred-board{width:340px}.representation-card{min-height:106px}.representation-content,.masked-value{height:49px}
+  .equivalence-panel{padding:10px 14px}.slider-prompt{margin-top:7px}.game-values{margin-top:1px}
+  .collision-board{padding:12px}.lane{min-height:165px}.gold-unit,.strip-card{width:115px;height:115px}
+  .gold-stage{padding-bottom:76px}.gold-equation{bottom:16px}
+}
+</style>
+</head>
+<body>
+  <div class="paper-shell">
+    <header class="topbar">
+      <div class="brand"><span class="drop">◆</span><span>等值侦察训练营</span></div>
+      <div class="progress" aria-label="学习进度"><span id="progressFill"></span></div>
+      <div class="page-counter"><b id="pageNow">1</b> / 5</div>
+      <button class="icon-btn" id="fullscreenBtn" aria-label="全屏">⛶ <span>全屏</span></button>
+    </header>
+
+    <main id="book" aria-live="polite">
+      <section class="page active" data-page="1" aria-labelledby="p1-title">
+        <div class="page-grid hero-grid">
+          <div class="copy-block">
+            <div class="eyebrow">互动数学小书 · 游戏先备训练</div>
+            <h1 id="p1-title">同一块涂色<br><mark>能有几种写法？</mark></h1>
+            <p class="lead">分数、小数、百分比看起来不同，它们会不会表示同一个数？</p>
+            <div class="prediction-card">
+              <b>先猜一猜：</b><span>右边三张卡表示的大小怎样？</span>
+              <div class="choice-row" id="p1Choices">
+                <button data-answer="different">大小不同</button>
+                <button data-answer="same">写法不同，大小相同</button>
+                <button data-answer="unsure">还不能确定</button>
+              </div>
+              <p class="feedback" id="p1Feedback" role="status">先保留你的判断，下一页亲手验证。</p>
+            </div>
+          </div>
+          <div class="hero-art equivalence-hero">
+            <div class="hero-board" id="heroBoard" aria-label="涂色40格的百格图"></div>
+            <div class="hero-equals" aria-hidden="true">＝</div>
+            <div class="hero-representations" aria-label="40%的三种等值写法">
+              <div class="sketch-card coral-card">40%</div>
+              <div class="sketch-card blue-card">0.40</div>
+              <div class="sketch-card amber-card">
+                <span class="stacked-fraction"><span>2</span><span>5</span></span>
+              </div>
+            </div>
+            <div class="sticker">先观察<br>再验证！</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="2" aria-labelledby="p2-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">核心实验 · 拖动验证</div><h2 id="p2-title">写法在变，大小不变</h2></div>
+          <div class="core-note">同一个数 · 三种名字</div>
+        </div>
+        <div class="equivalence-layout">
+          <div class="board-zone">
+            <div class="hundred-board" id="hundredBoard" aria-label="百格图，当前涂色40格"></div>
+            <div class="board-caption" aria-label="百格图涂色占比">
+              <span class="stacked-fraction large"><span id="boardNumerator">40</span><span>100</span></span>
+              <small>百格图永远从“几/100”出发</small>
+            </div>
+          </div>
+          <div class="equivalence-panel">
+            <div class="representation-grid">
+              <article class="representation-card" data-representation="percent">
+                <div class="representation-top"><span>百分比 <small>Percentage</small></span><button class="eye-btn" data-toggle="percent" aria-pressed="false" aria-label="隐藏百分比">◉</button></div>
+                <div class="representation-content" id="percentValue">40%</div><div class="masked-value" aria-hidden="true">？</div>
+              </article>
+              <article class="representation-card" data-representation="decimal">
+                <div class="representation-top"><span>小数 <small>Decimal</small></span><button class="eye-btn" data-toggle="decimal" aria-pressed="false" aria-label="隐藏小数">◉</button></div>
+                <div class="representation-content equation-line"><span id="decimalHundredth">0.40</span><span id="decimalEquality">＝</span><span id="decimalSimple">0.4</span></div><div class="masked-value" aria-hidden="true">？</div>
+              </article>
+              <article class="representation-card" data-representation="fraction">
+                <div class="representation-top"><span>分数 <small>Fraction</small></span><button class="eye-btn" data-toggle="fraction" aria-pressed="false" aria-label="隐藏分数">◉</button></div>
+                <div class="representation-content equation-line"><span class="stacked-fraction"><span id="fractionRawN">40</span><span>100</span></span><span id="fractionEquality">＝</span><span class="stacked-fraction" id="fractionReduced"><span id="fractionReducedN">2</span><span id="fractionReducedD">5</span></span><span id="fractionWhole"></span></div><div class="masked-value" aria-hidden="true">？</div>
+              </article>
+            </div>
+            <label class="slider-prompt" for="valueSlider">拖动滑杆，观察四种表示怎样同步改变</label>
+            <input id="valueSlider" type="range" min="0" max="100" step="1" value="40" aria-valuetext="40格，40%">
+            <div class="range-ends"><span>0</span><span>50</span><span>100</span></div>
+            <div class="game-values" aria-label="游戏重点数值">
+              <span>游戏重点：</span>
+              <button data-value="20">20</button><button data-value="25">25</button><button data-value="30">30</button><button data-value="40" class="active">40</button>
+              <button data-value="60">60</button><button data-value="70">70</button><button data-value="75">75</button><button data-value="80">80</button>
+            </div>
+            <div class="panel-actions"><button class="text-btn" id="showAllRepresentations">全部显示</button><button class="text-btn" id="resetValue">回到40</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="3" aria-labelledby="p3-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">补成一个整体</div><h2 id="p3-title">它还差多少才到1？</h2></div>
+          <div class="core-note">两个数合起来＝1</div>
+        </div>
+        <div class="complement-layout">
+          <div class="complement-board-card">
+            <div class="complement-board" id="complementBoard" aria-label="40格与60格合起来填满百格图"></div>
+            <div class="complement-board-equation" aria-label="40/100加60/100等于100/100等于1">
+              <span class="equation-term selected-key"><i></i><span class="stacked-fraction"><span id="leftHundredCount">40</span><span>100</span></span></span>
+              <strong>＋</strong>
+              <span class="equation-term partner-key"><i></i><span class="stacked-fraction"><span id="rightHundredCount">60</span><span>100</span></span></span>
+              <strong>＝</strong>
+              <span class="stacked-fraction whole-fraction"><span>100</span><span>100</span></span>
+              <strong>＝</strong><b class="whole-one">1</b>
+            </div>
+            <div class="pair-buttons" id="pairButtons">
+              <button data-left="20">20 ↔ 80</button><button data-left="25">25 ↔ 75</button><button data-left="30">30 ↔ 70</button><button data-left="40" class="active">40 ↔ 60</button>
+            </div>
+          </div>
+          <div class="pair-stage">
+            <button class="value-card cycle-card" id="pairLeftCard" data-side="left" aria-label="切换左边加数的写法"></button>
+            <div class="operator">＋</div>
+            <button class="value-card cycle-card" id="pairRightCard" data-side="right" aria-label="切换右边加数的写法"></button>
+            <div class="operator">＝</div>
+            <div class="whole-card">1</div>
+            <div class="cycle-hint">点任意一张数卡，循环切换「分数 · 小数 · 百分比」</div>
+            <p class="pair-reason" id="pairReason">无论换成哪种写法，两个加数仍然合成1</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="4" aria-labelledby="p4-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">碰撞预测 · 先判断再出牌</div><h2 id="p4-title">面对来牌，你会怎样回应？</h2></div>
+          <div class="core-note">一样大？还是补成1？</div>
+        </div>
+        <div class="collision-layout">
+          <div class="collision-board">
+            <div class="lane">
+              <div class="incoming-wrap"><small>来牌</small><div class="battle-card incoming" id="incomingCard"></div></div>
+              <div class="travel-line"><span>▶</span><i></i><b>碰撞点</b></div>
+              <div class="collision-result" id="collisionResult" aria-live="polite"><span>先读来牌，再从手牌中选择。</span></div>
+            </div>
+            <div class="hand-zone"><b>你的手牌</b><div class="hand-cards" id="handCards"></div></div>
+            <div class="round-control"><span id="collisionProgress">第1组 / 3</span><button class="action-btn" id="nextCollision">下一组</button></div>
+          </div>
+          <aside class="rule-stack" aria-label="碰撞结果分类">
+            <div class="rule-card" data-outcome="equivalent">
+              <div class="rule-title"><span class="rule-symbol green">＝</span><span><b>数值一样</b><small>等值抵消</small></span></div>
+              <div class="rule-demo demo-cancel" aria-label="等值抵消动画" hidden>
+                <span class="demo-unit left-unit">0.6</span><span class="demo-flash">＝</span><span class="demo-unit right-unit">60%</span>
+              </div>
+            </div>
+            <div class="rule-card" data-outcome="complement">
+              <div class="rule-title"><span class="rule-symbol gold">1</span><span><b>合起来是1</b><small>凑整反弹</small></span></div>
+              <div class="rule-demo demo-bounce" aria-label="凑整反弹动画" hidden>
+                <span class="demo-unit left-unit">0.4</span><span class="demo-gold">1.0</span><span class="demo-unit right-unit">60%</span>
+              </div>
+            </div>
+            <div class="rule-card" data-outcome="miss">
+              <div class="rule-title"><span class="rule-symbol neutral">↔</span><span><b>两者都不是</b><small>错身而过</small></span></div>
+              <div class="rule-demo demo-pass" aria-label="错身而过动画" hidden>
+                <span class="demo-unit left-unit">0.2</span><span class="demo-cross">×</span><span class="demo-unit right-unit">0.7</span>
+              </div>
+            </div>
+            <p class="rule-prompt" id="rulePrompt">先选择一张手牌<br><small>这里只演示这次的碰撞结果</small></p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" data-page="5" aria-labelledby="p5-title">
+        <div class="section-heading">
+          <div><div class="eyebrow">最后一步 · 反过来想</div><h2 id="p5-title">金刚被削甲后，还剩多少？</h2></div>
+          <div class="core-note">1 − x 还是同一组补数</div>
+        </div>
+        <div class="gold-layout">
+          <div class="gold-stage">
+            <div class="gold-unit"><span>1.0</span><small>金刚</small></div>
+            <div class="impact">⚡</div>
+            <div class="strip-card" id="stripCard"></div>
+            <div class="gold-equation">1 − <span id="stripEquationValue">0.3</span> ＝ <b id="stripUnknown">？</b></div>
+          </div>
+          <div class="strip-quiz">
+            <div class="quiz-top"><b>选择剩下的数</b><span id="stripProgress">第1题 / 3</span></div>
+            <div class="strip-options" id="stripOptions"></div>
+            <p class="feedback" id="stripFeedback" role="status">想一想：谁和这张牌合起来刚好是1？</p>
+            <button class="action-btn" id="nextStrip">下一题</button>
+          </div>
+          <aside class="final-note">
+            <b>进入游戏前，只问两个问题</b>
+            <ol><li>它们<strong>一样大</strong>吗？</li><li>它们能<strong>补成1</strong>吗？</li></ol>
+            <p>看懂写法，再决定出哪张牌。</p>
+            <div class="ready-seal" id="readySeal">训练中<small>完成三题即可过关</small></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="book-nav"><button id="prevBtn" disabled>← 上一页</button><div class="page-dots" id="pageDots" aria-label="选择页面"></div><button id="nextBtn">下一页 →</button></footer>
+  </div>
+
+  <div class="annotation-palette collapsed" id="annotationPalette">
+    <button class="palette-handle" id="paletteHandle" aria-label="打开或移动批注工具" aria-expanded="false"><span class="grip">⋮⋮</span><span>✎ 批注</span><i class="toggle-arrow">▾</i></button>
+    <button id="penBtn" aria-pressed="false" title="画笔">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 21l2-6L19 4l5 5-11 11-7 1z"/><path d="M8 15l5 5"/></svg><span>画笔</span>
+    </button>
+    <button id="eraserBtn" aria-pressed="false" title="橡皮">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 18L15 6l8 7-9 10H9z"/><path d="M14 23h10"/></svg><span>橡皮</span>
+    </button>
+    <button id="clearBtn" title="清除全部标注">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8 9h13l-1 15H9z"/><path d="M6 9h17M11 9V5h7v4M12 13v7M17 13v7"/></svg><span>清除全部标注</span>
+    </button>
+  </div>
+  <canvas id="annotationCanvas" aria-label="课堂标注画布"></canvas>
+  <div class="tool-cursor" id="toolCursor" aria-hidden="true"></div>
+  <div class="sr-only" id="liveStatus" aria-live="assertive"></div>
+  <script>(function attachVitAnnotationController(global) {
+  'use strict';
+
+  function createVitAnnotationController(options) {
+    const config = options || {};
+    const canvas = typeof config.canvas === 'string'
+      ? document.querySelector(config.canvas)
+      : config.canvas;
+    if (!canvas) throw new Error('createVitAnnotationController requires a canvas');
+
+    const ctx = canvas.getContext('2d');
+    const marksByPage = new Map();
+    const getPageKey = config.getPageKey || (() => 'default');
+    const touchFallback = config.touchFallback !== false;
+    const penColor = config.penColor || '#d83c34';
+    const penWidth = config.penWidth || 4;
+    const eraserRadius = config.eraserRadius ?? Math.max(8, penWidth / 2 + 6);
+    const cursorIndicator = typeof config.cursorIndicator === 'string'
+      ? document.querySelector(config.cursorIndicator)
+      : config.cursorIndicator;
+    const cursorHotspots = config.cursorHotspots || {};
+    const originalCanvasCursor = canvas.style.cursor;
+    const listeners = [];
+
+    let tool = 'off';
+    let drawing = false;
+    let currentStroke = null;
+    let activePointerId = null;
+    let activeTouchId = null;
+
+    function listen(target, type, handler, settings) {
+      target.addEventListener(type, handler, settings);
+      listeners.push(() => target.removeEventListener(type, handler, settings));
+    }
+
+    function pageMarks(pageKey = getPageKey()) {
+      const key = String(pageKey);
+      if (!marksByPage.has(key)) marksByPage.set(key, []);
+      return marksByPage.get(key);
+    }
+
+    function canvasRect() {
+      return canvas.getBoundingClientRect();
+    }
+
+    function normalizedPoint(clientX, clientY) {
+      const rect = canvasRect();
+      return {
+        x: (clientX - rect.left) / Math.max(1, rect.width),
+        y: (clientY - rect.top) / Math.max(1, rect.height)
+      };
+    }
+
+    function localPoint(clientX, clientY) {
+      const rect = canvasRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function distanceToSegment(point, start, end) {
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const lengthSquared = dx * dx + dy * dy;
+      if (!lengthSquared) return Math.hypot(point.x - start.x, point.y - start.y);
+      const position = Math.max(0, Math.min(1,
+        ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared
+      ));
+      return Math.hypot(
+        point.x - (start.x + position * dx),
+        point.y - (start.y + position * dy)
+      );
+    }
+
+    function distanceToStroke(stroke, point, rect) {
+      if (!stroke.length) return Infinity;
+      const toPixels = value => ({ x: value.x * rect.width, y: value.y * rect.height });
+      if (stroke.length === 1) {
+        const onlyPoint = toPixels(stroke[0]);
+        return Math.hypot(point.x - onlyPoint.x, point.y - onlyPoint.y);
+      }
+      let nearest = Infinity;
+      for (let index = 1; index < stroke.length; index += 1) {
+        nearest = Math.min(nearest, distanceToSegment(
+          point,
+          toPixels(stroke[index - 1]),
+          toPixels(stroke[index])
+        ));
+      }
+      return nearest;
+    }
+
+    function hideCursorIndicator() {
+      if (!cursorIndicator) return;
+      cursorIndicator.classList.remove('visible', 'pen', 'eraser');
+    }
+
+    function updateCursorIndicator(event) {
+      if (!cursorIndicator || tool === 'off' || event.pointerType === 'touch') {
+        hideCursorIndicator();
+        return;
+      }
+      const hotspot = cursorHotspots[tool] || { x: 0, y: 0 };
+      cursorIndicator.classList.remove('pen', 'eraser');
+      cursorIndicator.classList.add('visible', tool);
+      cursorIndicator.style.transform = 'translate('
+        + (event.clientX - hotspot.x) + 'px,'
+        + (event.clientY - hotspot.y) + 'px)';
+    }
+
+    function redraw() {
+      const rect = canvasRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = penColor;
+      ctx.fillStyle = penColor;
+      ctx.lineWidth = penWidth;
+
+      pageMarks().forEach(stroke => {
+        if (!stroke.length) return;
+        if (stroke.length === 1) {
+          ctx.beginPath();
+          ctx.arc(stroke[0].x * rect.width, stroke[0].y * rect.height, penWidth / 2, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x * rect.width, stroke[0].y * rect.height);
+        stroke.slice(1).forEach(point => ctx.lineTo(point.x * rect.width, point.y * rect.height));
+        ctx.stroke();
+      });
+    }
+
+    function resize() {
+      const rect = canvasRect();
+      const dpr = Math.max(1, global.devicePixelRatio || 1);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redraw();
+    }
+
+    function eraseAt(clientX, clientY) {
+      const rect = canvasRect();
+      const target = localPoint(clientX, clientY);
+      let bestStroke = -1;
+      let bestDistance = eraserRadius;
+
+      pageMarks().forEach((stroke, strokeIndex) => {
+        const distance = distanceToStroke(stroke, target, rect);
+        if (distance <= bestDistance) {
+          bestDistance = distance;
+          bestStroke = strokeIndex;
+        }
+      });
+
+      if (bestStroke >= 0) {
+        pageMarks().splice(bestStroke, 1);
+        redraw();
+      }
+    }
+
+    function begin(clientX, clientY) {
+      if (tool === 'eraser') {
+        drawing = true;
+        eraseAt(clientX, clientY);
+        return;
+      }
+      if (tool !== 'pen') return;
+      drawing = true;
+      currentStroke = [normalizedPoint(clientX, clientY)];
+      pageMarks().push(currentStroke);
+      redraw();
+    }
+
+    function move(clientX, clientY) {
+      if (!drawing) return;
+      if (tool === 'eraser') {
+        eraseAt(clientX, clientY);
+        return;
+      }
+      if (!currentStroke) return;
+      currentStroke.push(normalizedPoint(clientX, clientY));
+      redraw();
+    }
+
+    function finishStroke() {
+      drawing = false;
+      currentStroke = null;
+    }
+
+    function endPointer(event) {
+      if (activePointerId === null) return;
+      if (event && typeof event.pointerId === 'number' && event.pointerId !== activePointerId) return;
+      const pointerId = activePointerId;
+      activePointerId = null;
+      finishStroke();
+      if (canvas.hasPointerCapture && canvas.hasPointerCapture(pointerId)) {
+        try { canvas.releasePointerCapture(pointerId); } catch (_) {}
+      }
+    }
+
+    function endTouch() {
+      if (activeTouchId === null) return;
+      activeTouchId = null;
+      finishStroke();
+    }
+
+    function pointerDown(event) {
+      if (touchFallback && event.pointerType === 'touch') {
+        hideCursorIndicator();
+        return;
+      }
+      updateCursorIndicator(event);
+      const primaryContact = (event.buttons & 1) === 1;
+      const penHasPressure = event.pointerType !== 'pen' || event.pressure > 0;
+      if (tool === 'off' || event.button !== 0 || event.isPrimary === false
+        || activePointerId !== null || !primaryContact || !penHasPressure) return;
+      event.preventDefault();
+      activePointerId = event.pointerId;
+      begin(event.clientX, event.clientY);
+      try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+    }
+
+    function pointerMove(event) {
+      if (touchFallback && event.pointerType === 'touch') {
+        hideCursorIndicator();
+        return;
+      }
+      updateCursorIndicator(event);
+      if (!drawing || event.pointerId !== activePointerId) return;
+      const primaryContact = (event.buttons & 1) === 1;
+      const penHasPressure = event.pointerType !== 'pen' || event.pressure > 0;
+      if (!primaryContact || !penHasPressure) {
+        endPointer(event);
+        return;
+      }
+      event.preventDefault();
+      move(event.clientX, event.clientY);
+    }
+
+    function pointerEnd(event) {
+      if (touchFallback && event.pointerType === 'touch') return;
+      updateCursorIndicator(event);
+      endPointer(event);
+    }
+
+    function pointerCancel(event) {
+      if (touchFallback && event.pointerType === 'touch') return;
+      hideCursorIndicator();
+      endPointer(event);
+    }
+
+    function pointerCaptureLost(event) {
+      const interrupted = activePointerId !== null && event.pointerId === activePointerId;
+      endPointer(event);
+      if (interrupted) hideCursorIndicator();
+    }
+
+    function findTouch(list, identifier) {
+      return Array.from(list || []).find(touch => touch.identifier === identifier);
+    }
+
+    function touchStart(event) {
+      if (!touchFallback || tool === 'off' || activeTouchId !== null || activePointerId !== null) return;
+      hideCursorIndicator();
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      activeTouchId = touch.identifier;
+      begin(touch.clientX, touch.clientY);
+      event.preventDefault();
+    }
+
+    function touchMove(event) {
+      if (!touchFallback || activeTouchId === null || !drawing) return;
+      const touch = findTouch(event.touches, activeTouchId) || findTouch(event.changedTouches, activeTouchId);
+      if (!touch) return;
+      move(touch.clientX, touch.clientY);
+      event.preventDefault();
+    }
+
+    function touchEnd(event) {
+      if (!touchFallback || activeTouchId === null) return;
+      if (findTouch(event.changedTouches, activeTouchId)) endTouch();
+      event.preventDefault();
+    }
+
+    function interruptAll() {
+      endPointer();
+      endTouch();
+      hideCursorIndicator();
+    }
+
+    function setTool(nextTool) {
+      if (!['off', 'pen', 'eraser'].includes(nextTool)) throw new Error(`Unsupported annotation tool: ${nextTool}`);
+      interruptAll();
+      tool = nextTool;
+      canvas.style.pointerEvents = tool === 'off' ? 'none' : 'auto';
+      if (cursorIndicator) canvas.style.cursor = tool === 'off' ? originalCanvasCursor : 'none';
+      if (typeof config.onToolChange === 'function') config.onToolChange(tool);
+    }
+
+    function clear(pageKey = getPageKey()) {
+      marksByPage.set(String(pageKey), []);
+      if (String(pageKey) === String(getPageKey())) redraw();
+    }
+
+    function destroy() {
+      interruptAll();
+      canvas.style.cursor = originalCanvasCursor;
+      listeners.splice(0).forEach(remove => remove());
+    }
+
+    canvas.style.touchAction = 'none';
+    if (cursorIndicator) cursorIndicator.style.pointerEvents = 'none';
+    listen(canvas, 'pointerdown', pointerDown);
+    listen(canvas, 'pointermove', pointerMove);
+    listen(canvas, 'pointerenter', updateCursorIndicator);
+    listen(canvas, 'pointerleave', () => {
+      if (activePointerId === null) hideCursorIndicator();
+    });
+    listen(canvas, 'pointerup', pointerEnd);
+    listen(canvas, 'pointercancel', pointerCancel);
+    listen(canvas, 'lostpointercapture', pointerCaptureLost);
+    listen(global, 'pointerup', event => {
+      if (!touchFallback || event.pointerType !== 'touch') endPointer(event);
+    }, true);
+    listen(global, 'blur', interruptAll);
+
+    if (touchFallback) {
+      const touchSettings = { passive: false };
+      listen(canvas, 'touchstart', touchStart, touchSettings);
+      listen(canvas, 'touchmove', touchMove, touchSettings);
+      listen(canvas, 'touchend', touchEnd, touchSettings);
+      listen(canvas, 'touchcancel', touchEnd, touchSettings);
+    }
+
+    setTool(config.initialTool || 'off');
+    resize();
+
+    return {
+      clear,
+      destroy,
+      getMarks: pageKey => pageMarks(pageKey),
+      getTool: () => tool,
+      redraw,
+      resize,
+      setTool
+    };
+  }
+
+  global.createVitAnnotationController = createVitAnnotationController;
+
+  function createVitMovablePaletteController(options) {
+    const config = options || {};
+    const palette = typeof config.palette === 'string' ? document.querySelector(config.palette) : config.palette;
+    const handle = typeof config.handle === 'string' ? document.querySelector(config.handle) : config.handle;
+    if (!palette || !handle) throw new Error('createVitMovablePaletteController requires palette and handle elements');
+
+    const collapsedClass = config.collapsedClass || 'collapsed';
+    const touchFallback = config.touchFallback !== false;
+    const dragThreshold = config.dragThreshold || 6;
+    const listeners = [];
+    let collapsed = config.initialCollapsed !== false;
+    let drag = null;
+    let activePointerId = null;
+    let activeTouchId = null;
+
+    function listen(target, type, handler, settings) {
+      target.addEventListener(type, handler, settings);
+      listeners.push(() => target.removeEventListener(type, handler, settings));
+    }
+
+    function setCollapsed(next) {
+      collapsed = Boolean(next);
+      palette.classList.toggle(collapsedClass, collapsed);
+      handle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      if (collapsed && typeof config.onCollapse === 'function') config.onCollapse();
+      if (typeof config.onCollapsedChange === 'function') config.onCollapsedChange(collapsed);
+    }
+
+    function begin(clientX, clientY) {
+      const rect = palette.getBoundingClientRect();
+      drag = {
+        dx: clientX - rect.left,
+        dy: clientY - rect.top,
+        startX: clientX,
+        startY: clientY,
+        moved: false
+      };
+    }
+
+    function move(clientX, clientY) {
+      if (!drag) return;
+      if (Math.hypot(clientX - drag.startX, clientY - drag.startY) > dragThreshold) drag.moved = true;
+      if (!drag.moved) return;
+      const left = Math.max(4, Math.min(global.innerWidth - palette.offsetWidth - 4, clientX - drag.dx));
+      const top = Math.max(4, Math.min(global.innerHeight - palette.offsetHeight - 4, clientY - drag.dy));
+      palette.style.left = `${left}px`;
+      palette.style.top = `${top}px`;
+      palette.style.right = 'auto';
+      palette.style.bottom = 'auto';
+    }
+
+    function finish(allowToggle) {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      if (allowToggle && !moved) setCollapsed(!collapsed);
+    }
+
+    function endPointer(event, allowToggle) {
+      if (activePointerId === null) return;
+      if (event && typeof event.pointerId === 'number' && event.pointerId !== activePointerId) return;
+      const pointerId = activePointerId;
+      activePointerId = null;
+      finish(allowToggle);
+      if (handle.hasPointerCapture && handle.hasPointerCapture(pointerId)) {
+        try { handle.releasePointerCapture(pointerId); } catch (_) {}
+      }
+    }
+
+    function pointerDown(event) {
+      if (touchFallback && event.pointerType === 'touch') return;
+      if (event.button !== 0 || event.isPrimary === false || activePointerId !== null || activeTouchId !== null) return;
+      activePointerId = event.pointerId;
+      begin(event.clientX, event.clientY);
+      try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    }
+
+    function pointerMove(event) {
+      if (touchFallback && event.pointerType === 'touch') return;
+      if (event.pointerId !== activePointerId || !drag) return;
+      const primaryContact = (event.buttons & 1) === 1;
+      const penHasPressure = event.pointerType !== 'pen' || event.pressure > 0;
+      if (!primaryContact || !penHasPressure) {
+        endPointer(event, false);
+        return;
+      }
+      move(event.clientX, event.clientY);
+      event.preventDefault();
+    }
+
+    function findTouch(list, identifier) {
+      return Array.from(list || []).find(touch => touch.identifier === identifier);
+    }
+
+    function touchStart(event) {
+      if (!touchFallback || activeTouchId !== null || activePointerId !== null) return;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      activeTouchId = touch.identifier;
+      begin(touch.clientX, touch.clientY);
+      event.preventDefault();
+    }
+
+    function touchMove(event) {
+      if (!touchFallback || activeTouchId === null || !drag) return;
+      const touch = findTouch(event.touches, activeTouchId) || findTouch(event.changedTouches, activeTouchId);
+      if (!touch) return;
+      move(touch.clientX, touch.clientY);
+      event.preventDefault();
+    }
+
+    function touchEnd(event, allowToggle) {
+      if (!touchFallback || activeTouchId === null) return;
+      if (!findTouch(event.changedTouches, activeTouchId)) return;
+      activeTouchId = null;
+      finish(allowToggle);
+      event.preventDefault();
+    }
+
+    function interrupt() {
+      endPointer(null, false);
+      if (activeTouchId !== null) {
+        activeTouchId = null;
+        finish(false);
+      }
+    }
+
+    function keepInViewport() {
+      const rect = palette.getBoundingClientRect();
+      if (!palette.style.left && !palette.style.top) return;
+      palette.style.left = `${Math.max(4, Math.min(global.innerWidth - rect.width - 4, rect.left))}px`;
+      palette.style.top = `${Math.max(4, Math.min(global.innerHeight - rect.height - 4, rect.top))}px`;
+    }
+
+    listen(handle, 'pointerdown', pointerDown);
+    listen(global, 'pointermove', pointerMove);
+    listen(global, 'pointerup', event => {
+      if (!touchFallback || event.pointerType !== 'touch') endPointer(event, true);
+    }, true);
+    listen(handle, 'pointercancel', event => endPointer(event, false));
+    listen(handle, 'lostpointercapture', event => endPointer(event, false));
+    listen(global, 'blur', interrupt);
+    listen(global, 'resize', keepInViewport);
+    listen(handle, 'keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      setCollapsed(!collapsed);
+    });
+
+    if (touchFallback) {
+      const touchSettings = { passive: false };
+      listen(handle, 'touchstart', touchStart, touchSettings);
+      listen(handle, 'touchmove', touchMove, touchSettings);
+      listen(handle, 'touchend', event => touchEnd(event, true), touchSettings);
+      listen(handle, 'touchcancel', event => touchEnd(event, false), touchSettings);
+    }
+
+    setCollapsed(collapsed);
+
+    return {
+      destroy() {
+        interrupt();
+        listeners.splice(0).forEach(remove => remove());
+      },
+      isCollapsed: () => collapsed,
+      setCollapsed
+    };
+  }
+
+  global.createVitMovablePaletteController = createVitMovablePaletteController;
+})(window);
+</script>
+  <script>(() => {
+  'use strict';
+
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const live = $('#liveStatus');
+  const say = text => {
+    live.textContent = '';
+    requestAnimationFrame(() => { live.textContent = text; });
+  };
+
+  function activate(element, handler) {
+    let lastTouch = 0;
+    element.addEventListener('touchend', event => {
+      lastTouch = Date.now();
+      event.preventDefault();
+      handler(event);
+    }, { passive: false });
+    element.addEventListener('click', event => {
+      if (Date.now() - lastTouch < 600) return;
+      handler(event);
+    });
+  }
+
+  function gcd(a, b) {
+    let x = Math.abs(a);
+    let y = Math.abs(b);
+    while (y) [x, y] = [y, x % y];
+    return x || 1;
+  }
+
+  function fractionMarkup(numerator, denominator, className = '') {
+    return `<span class="stacked-fraction ${className}"><span>${numerator}</span><span>${denominator}</span></span>`;
+  }
+
+  const REPRESENTATIONS = Object.freeze({
+    20: { fraction: [1, 5], decimal: '0.2', percent: '20%' },
+    25: { fraction: [1, 4], decimal: '0.25', percent: '25%' },
+    30: { fraction: [3, 10], decimal: '0.3', percent: '30%' },
+    40: { fraction: [2, 5], decimal: '0.4', percent: '40%' },
+    60: { fraction: [3, 5], decimal: '0.6', percent: '60%' },
+    70: { fraction: [7, 10], decimal: '0.7', percent: '70%' },
+    75: { fraction: [3, 4], decimal: '0.75', percent: '75%' },
+    80: { fraction: [4, 5], decimal: '0.8', percent: '80%' }
+  });
+
+  function valueMarkup(value, form) {
+    const representation = REPRESENTATIONS[value];
+    if (!representation) return String(value / 100);
+    if (form === 'fraction') return fractionMarkup(representation.fraction[0], representation.fraction[1]);
+    return representation[form];
+  }
+
+  // Shared shell navigation.
+  let pageIndex = 0;
+  let annotation = null;
+  const pages = $$('.page');
+  const pageDots = $('#pageDots');
+
+  pages.forEach((_, index) => {
+    const button = document.createElement('button');
+    button.textContent = index + 1;
+    button.setAttribute('aria-label', `第${index + 1}页`);
+    activate(button, () => goToPage(index));
+    pageDots.appendChild(button);
+  });
+
+  function goToPage(nextPage) {
+    pageIndex = Math.max(0, Math.min(pages.length - 1, nextPage));
+    pages.forEach((page, index) => page.classList.toggle('active', index === pageIndex));
+    $$('#pageDots button').forEach((button, index) => button.classList.toggle('active', index === pageIndex));
+    $('#pageNow').textContent = pageIndex + 1;
+    $('#progressFill').style.width = `${(pageIndex + 1) * 20}%`;
+    $('#prevBtn').disabled = pageIndex === 0;
+    $('#nextBtn').disabled = pageIndex === pages.length - 1;
+    $('#nextBtn').textContent = pageIndex === pages.length - 1 ? '学习完成' : '下一页 →';
+    if (annotation) annotation.redraw();
+    const heading = pages[pageIndex].querySelector('h1,h2');
+    say(`第${pageIndex + 1}页：${heading.textContent.trim()}`);
+  }
+
+  activate($('#prevBtn'), () => goToPage(pageIndex - 1));
+  activate($('#nextBtn'), () => {
+    if (pageIndex < pages.length - 1) goToPage(pageIndex + 1);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') goToPage(pageIndex + 1);
+    if (event.key === 'ArrowLeft') goToPage(pageIndex - 1);
+  });
+  activate($('#fullscreenBtn'), async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (_) {
+      say('这个浏览器暂时不能进入全屏。');
+    }
+  });
+  goToPage(0);
+
+  // Page 1: prediction before reveal.
+  const heroBoard = $('#heroBoard');
+  for (let index = 0; index < 100; index += 1) {
+    const cell = document.createElement('i');
+    cell.classList.toggle('filled', index < 40);
+    heroBoard.appendChild(cell);
+  }
+  $$('#p1Choices button').forEach(button => activate(button, () => {
+    $$('#p1Choices button').forEach(item => item.classList.remove('selected'));
+    button.classList.add('selected');
+    const feedback = $('#p1Feedback');
+    feedback.className = 'feedback';
+    feedback.textContent = button.dataset.answer === 'same'
+      ? '把这个判断带到下一页，用滑杆验证每一种数值。'
+      : '先保留这个想法。下一页拖动百格图，用同一块涂色来检验。';
+    say(feedback.textContent);
+  }));
+
+  // Page 2: synchronized hundred-grid, percentage, decimal, and fraction.
+  const hundredBoard = $('#hundredBoard');
+  for (let index = 0; index < 100; index += 1) hundredBoard.appendChild(document.createElement('i'));
+
+  function setRepresentationMask(name, masked) {
+    const card = $(`[data-representation="${name}"]`);
+    const button = card.querySelector('.eye-btn');
+    card.classList.toggle('masked', masked);
+    button.setAttribute('aria-pressed', String(masked));
+    button.setAttribute('aria-label', `${masked ? '显示' : '隐藏'}${button.dataset.toggle === 'percent' ? '百分比' : button.dataset.toggle === 'decimal' ? '小数' : '分数'}`);
+    button.textContent = masked ? '◌' : '◉';
+    say(`${masked ? '已屏蔽' : '已显示'}${button.dataset.toggle === 'percent' ? '百分比' : button.dataset.toggle === 'decimal' ? '小数' : '分数'}一栏`);
+  }
+
+  function updateEquivalence(value) {
+    const current = Math.max(0, Math.min(100, Math.round(Number(value))));
+    $$('#hundredBoard i').forEach((cell, index) => cell.classList.toggle('filled', index < current));
+    $('#hundredBoard').setAttribute('aria-label', `百格图，当前涂色${current}格`);
+    $('#boardNumerator').textContent = current;
+    $('#percentValue').textContent = `${current}%`;
+
+    const hundredth = (current / 100).toFixed(2);
+    const simplifiedDecimal = String(Number(hundredth));
+    $('#decimalHundredth').textContent = hundredth;
+    $('#decimalSimple').textContent = simplifiedDecimal;
+    $('#decimalEquality').classList.toggle('hidden', hundredth === simplifiedDecimal);
+    $('#decimalSimple').classList.toggle('hidden', hundredth === simplifiedDecimal);
+
+    $('#fractionRawN').textContent = current;
+    const divisor = gcd(current, 100);
+    const reducedNumerator = current / divisor;
+    const reducedDenominator = 100 / divisor;
+    const unchangedFraction = divisor === 1;
+    const wholeNumber = reducedDenominator === 1;
+    $('#fractionEquality').classList.toggle('hidden', unchangedFraction);
+    $('#fractionReduced').classList.toggle('hidden', unchangedFraction || wholeNumber);
+    $('#fractionWhole').classList.toggle('hidden', unchangedFraction || !wholeNumber);
+    $('#fractionWhole').textContent = wholeNumber ? String(reducedNumerator) : '';
+    $('#fractionReducedN').textContent = reducedNumerator;
+    $('#fractionReducedD').textContent = reducedDenominator;
+
+    $('#valueSlider').value = current;
+    $('#valueSlider').setAttribute('aria-valuetext', `${current}格，${current}%`);
+    $$('.game-values button').forEach(button => button.classList.toggle('active', Number(button.dataset.value) === current));
+  }
+
+  $('#valueSlider').addEventListener('input', event => updateEquivalence(event.target.value));
+  function updateSliderFromTouch(event) {
+    const touch = event.touches[0] || event.changedTouches[0];
+    if (!touch) return;
+    const slider = $('#valueSlider');
+    const rect = slider.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (touch.clientX - rect.left) / Math.max(1, rect.width)));
+    updateEquivalence(Math.round(ratio * 100));
+    event.preventDefault();
+  }
+  $('#valueSlider').addEventListener('touchstart', updateSliderFromTouch, { passive: false });
+  $('#valueSlider').addEventListener('touchmove', updateSliderFromTouch, { passive: false });
+  $$('.eye-btn').forEach(button => activate(button, () => {
+    const card = button.closest('.representation-card');
+    setRepresentationMask(button.dataset.toggle, !card.classList.contains('masked'));
+  }));
+  $$('.game-values button').forEach(button => activate(button, () => updateEquivalence(button.dataset.value)));
+  activate($('#showAllRepresentations'), () => {
+    ['percent', 'decimal', 'fraction'].forEach(name => setRepresentationMask(name, false));
+  });
+  activate($('#resetValue'), () => updateEquivalence(40));
+  updateEquivalence(40);
+
+  // Page 3: four complement pairs from the game card pool.
+  const pairDesigns = {
+    20: { leftForm: 'fraction', rightForm: 'percent' },
+    25: { leftForm: 'decimal', rightForm: 'fraction' },
+    30: { leftForm: 'percent', rightForm: 'decimal' },
+    40: { leftForm: 'fraction', rightForm: 'percent' }
+  };
+  const formCycle = ['fraction', 'decimal', 'percent'];
+  const formNames = { fraction: '分数', decimal: '小数', percent: '百分比' };
+  const complementBoard = $('#complementBoard');
+  let activePair = null;
+  for (let index = 0; index < 100; index += 1) complementBoard.appendChild(document.createElement('i'));
+
+  function renderPairCard(side, animate = false) {
+    const card = side === 'left' ? $('#pairLeftCard') : $('#pairRightCard');
+    const value = activePair[side];
+    const formKey = `${side}Form`;
+    const form = activePair[formKey];
+    const nextForm = formCycle[(formCycle.indexOf(form) + 1) % formCycle.length];
+    card.innerHTML = valueMarkup(value, form);
+    card.setAttribute('aria-label', `当前是${formNames[form]}写法，点击切换成${formNames[nextForm]}写法`);
+    if (animate) {
+      card.classList.remove('form-swapped');
+      void card.offsetWidth;
+      card.classList.add('form-swapped');
+    }
+  }
+
+  function cyclePairCard(side) {
+    const formKey = `${side}Form`;
+    const currentIndex = formCycle.indexOf(activePair[formKey]);
+    activePair[formKey] = formCycle[(currentIndex + 1) % formCycle.length];
+    renderPairCard(side, true);
+    const value = activePair[side];
+    say(`${value / 100}现在显示为${formNames[activePair[formKey]]}写法`);
+  }
+
+  function renderComplementPair(leftValue) {
+    const left = Number(leftValue);
+    const right = 100 - left;
+    const design = pairDesigns[left];
+    activePair = { left, right, leftForm: design.leftForm, rightForm: design.rightForm };
+    $$('#complementBoard i').forEach((cell, index) => {
+      cell.classList.toggle('selected-part', index < left);
+      cell.classList.toggle('partner-part', index >= left);
+    });
+    complementBoard.setAttribute('aria-label', `${left}格与${right}格合起来填满百格图`);
+    $('#leftHundredCount').textContent = left;
+    $('#rightHundredCount').textContent = right;
+    $('.complement-board-equation').setAttribute('aria-label', `${left}/100加${right}/100等于100/100等于1`);
+    renderPairCard('left');
+    renderPairCard('right');
+    $$('#pairButtons button').forEach(button => button.classList.toggle('active', Number(button.dataset.left) === left));
+    say(`${left / 100}与${right / 100}合起来是1`);
+  }
+  $$('#pairButtons button').forEach(button => activate(button, () => renderComplementPair(button.dataset.left)));
+  $$('.cycle-card').forEach(card => activate(card, () => cyclePairCard(card.dataset.side)));
+  renderComplementPair(40);
+
+  // Page 4: classify live game collisions.
+  const collisionChallenges = [
+    {
+      incoming: { value: 60, form: 'percent' },
+      hand: [{ value: 60, form: 'fraction' }, { value: 40, form: 'decimal' }, { value: 25, form: 'fraction' }, { value: 70, form: 'decimal' }]
+    },
+    {
+      incoming: { value: 25, form: 'fraction' },
+      hand: [{ value: 75, form: 'percent' }, { value: 25, form: 'decimal' }, { value: 30, form: 'percent' }, { value: 80, form: 'fraction' }]
+    },
+    {
+      incoming: { value: 80, form: 'decimal' },
+      hand: [{ value: 75, form: 'fraction' }, { value: 20, form: 'percent' }, { value: 80, form: 'fraction' }, { value: 30, form: 'decimal' }]
+    }
+  ];
+  let collisionIndex = 0;
+
+  function valueText(value, form) {
+    const representation = REPRESENTATIONS[value];
+    if (!representation) return String(value / 100);
+    if (form === 'fraction') return `${representation.fraction[0]}/${representation.fraction[1]}`;
+    return representation[form];
+  }
+
+  function resetCollisionDemo() {
+    $$('.rule-card').forEach(card => card.classList.remove('revealed'));
+    $$('.rule-demo').forEach(demo => {
+      demo.hidden = true;
+      demo.classList.remove('play');
+    });
+    $('#rulePrompt').hidden = false;
+  }
+
+  function revealCollisionDemo(outcome, incoming, selected) {
+    resetCollisionDemo();
+    const ruleCard = $(`.rule-card[data-outcome="${outcome}"]`);
+    const demo = ruleCard.querySelector('.rule-demo');
+    demo.querySelector('.left-unit').innerHTML = valueMarkup(incoming.value, incoming.form);
+    demo.querySelector('.right-unit').innerHTML = valueMarkup(selected.value, selected.form);
+    const outcomeText = outcome === 'equivalent' ? '等值抵消' : outcome === 'complement' ? '凑整反弹' : '错身而过';
+    demo.setAttribute('aria-label', `${valueText(incoming.value, incoming.form)}与${valueText(selected.value, selected.form)}相遇后${outcomeText}`);
+    $('#rulePrompt').hidden = true;
+    ruleCard.classList.add('revealed');
+    demo.hidden = false;
+    void demo.offsetWidth;
+    demo.classList.add('play');
+  }
+
+  function renderCollision() {
+    const challenge = collisionChallenges[collisionIndex];
+    $('#incomingCard').innerHTML = valueMarkup(challenge.incoming.value, challenge.incoming.form);
+    $('#collisionProgress').textContent = `第${collisionIndex + 1}组 / ${collisionChallenges.length}`;
+    $('#collisionResult').className = 'collision-result';
+    $('#collisionResult').innerHTML = '<span>先读来牌，再从手牌中选择。你可以尝试不同答案。</span>';
+    $('#handCards').innerHTML = '';
+    challenge.hand.forEach(card => {
+      const button = document.createElement('button');
+      button.innerHTML = valueMarkup(card.value, card.form);
+      activate(button, () => evaluateCollision(card, button));
+      $('#handCards').appendChild(button);
+    });
+    resetCollisionDemo();
+  }
+
+  function evaluateCollision(card, button) {
+    const incoming = collisionChallenges[collisionIndex].incoming;
+    $$('#handCards button').forEach(item => item.classList.remove('selected', 'equivalent-hit', 'complement-hit', 'miss'));
+    button.classList.add('selected');
+    const result = $('#collisionResult');
+    let outcome;
+    if (card.value === incoming.value) {
+      outcome = 'equivalent';
+      button.classList.add('equivalent-hit');
+      result.className = 'collision-result good';
+      result.innerHTML = '<span><b>等值抵消！</b> 两张牌虽然写法不同，但数值一样。</span>';
+    } else if (card.value + incoming.value === 100) {
+      outcome = 'complement';
+      button.classList.add('complement-hit');
+      result.className = 'collision-result gold';
+      result.innerHTML = `<span><b>凑整反弹！</b> ${incoming.value}/100 ＋ ${card.value}/100 ＝ 1，生成金刚。</span>`;
+    } else {
+      outcome = 'miss';
+      button.classList.add('miss');
+      result.className = 'collision-result warn';
+      result.innerHTML = '<span>既不一样大，也不能补成1：双方会错身而过。</span>';
+    }
+    revealCollisionDemo(outcome, incoming, card);
+    say(result.textContent);
+  }
+  activate($('#nextCollision'), () => {
+    collisionIndex = (collisionIndex + 1) % collisionChallenges.length;
+    renderCollision();
+  });
+  renderCollision();
+
+  // Page 5: armor removal is the same complement relation read backwards.
+  const stripChallenges = [
+    { strip: { value: 30, form: 'percent' }, options: [{ value: 60, form: 'percent' }, { value: 70, form: 'decimal' }, { value: 30, form: 'fraction' }] },
+    { strip: { value: 25, form: 'fraction' }, options: [{ value: 25, form: 'decimal' }, { value: 75, form: 'percent' }, { value: 80, form: 'fraction' }] },
+    { strip: { value: 80, form: 'decimal' }, options: [{ value: 20, form: 'fraction' }, { value: 80, form: 'percent' }, { value: 40, form: 'decimal' }] }
+  ];
+  let stripIndex = 0;
+  let stripAnswered = false;
+  let stripCompleted = 0;
+
+  function renderStripChallenge() {
+    stripAnswered = false;
+    const challenge = stripChallenges[stripIndex];
+    $('#stripCard').innerHTML = valueMarkup(challenge.strip.value, challenge.strip.form);
+    $('#stripEquationValue').textContent = REPRESENTATIONS[challenge.strip.value].decimal;
+    $('#stripUnknown').textContent = '？';
+    $('#stripProgress').textContent = `第${stripIndex + 1}题 / ${stripChallenges.length}`;
+    $('#stripFeedback').className = 'feedback';
+    $('#stripFeedback').textContent = '想一想：谁和这张牌合起来刚好是1？';
+    $('#nextStrip').disabled = true;
+    $('#nextStrip').textContent = stripIndex === stripChallenges.length - 1 ? '完成训练' : '下一题';
+    $('#stripOptions').innerHTML = '';
+    challenge.options.forEach(option => {
+      const button = document.createElement('button');
+      button.innerHTML = valueMarkup(option.value, option.form);
+      activate(button, () => answerStrip(option, button));
+      $('#stripOptions').appendChild(button);
+    });
+  }
+
+  function answerStrip(option, button) {
+    if (stripAnswered) return;
+    const challenge = stripChallenges[stripIndex];
+    const correctValue = 100 - challenge.strip.value;
+    if (option.value === correctValue) {
+      stripAnswered = true;
+      stripCompleted = Math.max(stripCompleted, stripIndex + 1);
+      button.classList.add('correct');
+      $('#stripUnknown').textContent = REPRESENTATIONS[correctValue].decimal;
+      $('#stripFeedback').className = 'feedback good';
+      $('#stripFeedback').textContent = `正确：${challenge.strip.value}/100 ＋ ${correctValue}/100 ＝ 1，所以剩下${correctValue}/100。`;
+      $('#nextStrip').disabled = false;
+      if (stripCompleted === stripChallenges.length) {
+        $('#readySeal').classList.add('complete');
+        $('#readySeal').innerHTML = '训练完成<small>准备进入等值交易战</small>';
+      }
+    } else {
+      button.classList.add('wrong');
+      $('#stripFeedback').className = 'feedback warn';
+      $('#stripFeedback').textContent = '再想一想：这个数与被削去的数，必须合起来等于1。';
+    }
+    say($('#stripFeedback').textContent);
+  }
+  activate($('#nextStrip'), () => {
+    if (!stripAnswered) return;
+    if (stripIndex === stripChallenges.length - 1) {
+      stripIndex = 0;
+      stripCompleted = 0;
+      $('#readySeal').classList.remove('complete');
+      $('#readySeal').innerHTML = '训练中<small>完成三题即可过关</small>';
+    } else {
+      stripIndex += 1;
+    }
+    renderStripChallenge();
+  });
+  renderStripChallenge();
+
+  // Shared annotation controller: resize-safe marks, complete-stroke eraser, touch fallback, and stylus-hover safety.
+  const penButton = $('#penBtn');
+  const eraserButton = $('#eraserBtn');
+  annotation = window.createVitAnnotationController({
+    canvas: '#annotationCanvas',
+    getPageKey: () => String(pageIndex + 1),
+    cursorIndicator: '#toolCursor',
+    cursorHotspots: {
+      pen: { x: 3, y: 23 },
+      eraser: { x: 14, y: 23 }
+    },
+    penColor: '#d83c34',
+    penWidth: 4,
+    eraserRadius: 8,
+    touchFallback: true,
+    initialTool: 'off',
+    onToolChange(tool) {
+      penButton.classList.toggle('active', tool === 'pen');
+      eraserButton.classList.toggle('active', tool === 'eraser');
+      penButton.setAttribute('aria-pressed', String(tool === 'pen'));
+      eraserButton.setAttribute('aria-pressed', String(tool === 'eraser'));
+      say(tool === 'off' ? '批注关闭，可以操作教学页面' : tool === 'pen' ? '画笔开启' : '橡皮开启');
+    }
+  });
+
+  const palette = window.createVitMovablePaletteController({
+    palette: '#annotationPalette',
+    handle: '#paletteHandle',
+    initialCollapsed: true,
+    touchFallback: true,
+    onCollapse() {
+      annotation.setTool('off');
+    },
+    onCollapsedChange(collapsed) {
+      $('#paletteHandle').setAttribute('aria-label', `${collapsed ? '打开或移动' : '收起或移动'}批注工具`);
+    }
+  });
+
+  activate(penButton, () => annotation.setTool(annotation.getTool() === 'pen' ? 'off' : 'pen'));
+  activate(eraserButton, () => annotation.setTool(annotation.getTool() === 'eraser' ? 'off' : 'eraser'));
+  activate($('#clearBtn'), () => {
+    annotation.clear();
+    say('已清除本页全部标注');
+  });
+  window.addEventListener('resize', () => annotation.resize());
+  document.addEventListener('fullscreenchange', () => requestAnimationFrame(() => annotation.resize()));
+
+  // Small, read-only hooks used by the local verification script.
+  window.__equivalenceLesson = {
+    get pageIndex() { return pageIndex; },
+    get stripCompleted() { return stripCompleted; },
+    annotation,
+    palette,
+    setValue: updateEquivalence
+  };
+})();
+</script>
+</body>
+</html>

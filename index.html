@@ -251,17 +251,31 @@
     .hero-spark { position: absolute; color: #ffe260; font-size: 20px; font-weight: 1000; }
     .hero-spark.s1 { left: 43%; top: 12px; transform: rotate(14deg); }
     .hero-spark.s2 { right: 39%; bottom: 8px; transform: rotate(-14deg); }
-    .rules-entry {
+    .home-entry-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .home-entry-row .secondary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-top: 14px;
       min-width: 108px;
       min-height: 42px;
+      text-decoration: none;
+    }
+    .rules-entry {
       border: 2px solid #fff;
       color: #fff;
       background: #26386f;
       box-shadow: 0 4px 0 #101a42;
+    }
+    .learn-entry {
+      border-color: #fff;
+      color: #213250;
+      background: #cfeee3;
+      box-shadow: 0 4px 0 #68a892;
     }
 
     .settings-grid {
@@ -1132,7 +1146,10 @@
             <p class="game-kicker"><span class="bolt" aria-hidden="true">⚡</span> 双人数学对战</p>
             <h1>等值<span class="title-pop">交易战</span></h1>
             <p class="subtitle"><strong>看懂对手的数，</strong>守住基地，发动反击！</p>
-            <button id="rulesBtn" class="secondary rules-entry">📖 游戏规则</button>
+            <div class="home-entry-row">
+              <a class="secondary learn-entry" href="./learning/等值交易战-先备教学.html" target="_blank" rel="noopener">🎓 先备教学</a>
+              <button id="rulesBtn" class="secondary rules-entry">📖 游戏规则</button>
+            </div>
           </div>
           <div class="hero-battle" aria-hidden="true">
             <div class="mini-base a">A</div>
@@ -1372,9 +1389,31 @@
     const query = new URLSearchParams(location.search);
     const isTournament = query.get('mode') === 'tournament';
     const firstQuery = keys => keys.map(key => query.get(key)?.trim()).find(Boolean);
+
+    /** Hub topic / difficulty 参数 → 游戏内部设置（与锦标赛系统游戏管理约定一致） */
+    const TOPIC_TO_FORM = Object.freeze({
+      'decimal-fraction': 'A',
+      'decimal-percent': 'B',
+      'fraction-percent': 'C',
+      'mixed': 'D'
+    });
+    const DIFFICULTY_TO_SPEED = Object.freeze({
+      standard14: '14',
+      slow20: '20'
+    });
+    const FORM_DISPLAY = Object.freeze({
+      A: '小数 ↔ 分数',
+      B: '小数 ↔ 百分比',
+      C: '分数 ↔ 百分比',
+      D: '综合互换'
+    });
+
+    const tournamentMatchId = isTournament ? (query.get('matchId') || '') : '';
+    const tournamentTeamB = isTournament ? (query.get('teamB')?.trim() || '') : '';
+
     const PLAYER_NAMES = Object.freeze({
-      A: firstQuery(['playerA', 'playerAName', 'nameA', 'player1', 'player1Name', 'p1']) || '玩家 A',
-      B: firstQuery(['playerB', 'playerBName', 'nameB', 'player2', 'player2Name', 'p2']) || '玩家 B'
+      A: firstQuery(['teamA', 'playerA', 'playerAName', 'nameA', 'player1', 'player1Name', 'p1']) || '玩家 A',
+      B: firstQuery(['teamB', 'playerB', 'playerBName', 'nameB', 'player2', 'player2Name', 'p2']) || '玩家 B'
     });
     const CARD_KEY_HINTS = Object.freeze({
       A: Object.freeze([['1', 'Q'], ['2', 'W'], ['3', 'E'], ['4', 'R']]),
@@ -1477,14 +1516,17 @@
     }
 
     function initSettings() {
-      $('#modeNote').textContent = isTournament
-        ? '锦标赛模式 · 14 秒 / 综合 / 暗牌已锁定'
-        : '一般模式 · 设置可调整';
-
       if (isTournament) {
-        settings.forms = 'D';
-        settings.speed = '14';
+        const topicKey = query.get('topic') || 'decimal-percent';
+        const difficultyKey = query.get('difficulty') || 'standard14';
+        settings.forms = TOPIC_TO_FORM[topicKey] || 'B';
+        settings.speed = DIFFICULTY_TO_SPEED[difficultyKey] || '14';
         settings.reveal = false;
+        $('#modeNote').textContent =
+          `锦标赛 · ${FORM_DISPLAY[settings.forms] || settings.forms} · ${settings.speed} 秒 · 暗牌`;
+        $('.result-actions').style.display = 'none';
+      } else {
+        $('#modeNote').textContent = '一般模式 · 设置可调整';
       }
 
       $$('.choice').forEach(btn => {
@@ -2099,13 +2141,17 @@
 
       if (isTournament && !game.tournamentSent) {
         game.tournamentSent = true;
+        const winner = scoreA > scoreB ? 'A' : scoreB > scoreA ? 'B' : 'draw';
         window.parent.postMessage({
           type: 'tournamentMatchEnd',
-          scoreFormat: 'higherWins',
-          players: [
-            { side: 'A', score: scoreA },
-            { side: 'B', score: scoreB }
-          ]
+          matchId: tournamentMatchId,
+          scoreA,
+          scoreB: tournamentTeamB ? scoreB : 0,
+          winner,
+          extra: {
+            topic: query.get('topic') || null,
+            difficulty: query.get('difficulty') || null
+          }
         }, '*');
       }
     }
@@ -2211,6 +2257,7 @@
     window.addEventListener('resize', () => game?.units.forEach(positionUnit));
     renderPlayerNames();
     initSettings();
+    if (isTournament) resetGame();
   </script>
 </body>
 </html>

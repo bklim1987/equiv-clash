@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>等值侦察训练营触控验证</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#263238}
+    iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+    #result{position:fixed;left:8px;top:8px;z-index:10;max-width:720px;padding:8px 12px;border:2px solid #263238;border-radius:9px;background:#fffdf6;font:700 13px/1.45 system-ui,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+    body[data-status="pass"] #result{background:#dff1e8}body[data-status="fail"] #result{background:#f8e3df}
+  </style>
+</head>
+<body data-status="running">
+  <iframe id="lesson" src="../等值交易战-先备教学.html" title="待验证的教学文件"></iframe>
+  <div id="result">正在发送真实 TouchEvent、PointerEvent 与中断事件……</div>
+  <script>
+    (() => {
+      const frame = document.querySelector('#lesson');
+      const result = document.querySelector('#result');
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const assert = (condition, message) => { if (!condition) throw new Error(message); };
+
+      function touch(win, target, type, x, y, identifier = 1) {
+        const point = new win.Touch({
+          identifier,
+          target,
+          clientX:x,clientY:y,screenX:x,screenY:y,pageX:x,pageY:y,
+          radiusX:4,radiusY:4,rotationAngle:0,force:1
+        });
+        const ending = type === 'touchend' || type === 'touchcancel';
+        const event = new win.TouchEvent(type, {
+          bubbles:true,cancelable:true,
+          touches:ending ? [] : [point],
+          targetTouches:ending ? [] : [point],
+          changedTouches:[point]
+        });
+        target.dispatchEvent(event);
+      }
+
+      async function tap(win, target) {
+        const box = target.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        touch(win,target,'touchstart',x,y);
+        touch(win,target,'touchend',x,y);
+        await wait(80);
+      }
+
+      async function drag(win, target, from, to, steps = 8) {
+        touch(win,target,'touchstart',from.x,from.y);
+        for (let index = 1; index <= steps; index += 1) {
+          touch(win,target,'touchmove',from.x + (to.x-from.x)*index/steps,from.y + (to.y-from.y)*index/steps);
+        }
+        touch(win,target,'touchend',to.x,to.y);
+        await wait(120);
+      }
+
+      function penEvent(win, target, type, id, x, y, buttons, pressure) {
+        target.dispatchEvent(new win.PointerEvent(type, {
+          bubbles:true,cancelable:true,pointerId:id,pointerType:'pen',
+          button:type === 'pointerdown' ? 0 : -1,buttons,pressure,isPrimary:true,
+          clientX:x,clientY:y
+        }));
+      }
+
+      frame.addEventListener('load', async () => {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument;
+        const checks = [];
+        const pass = label => checks.push(label);
+        try {
+          assert(doc.querySelector('#pageNow').textContent === '1','初始页码错误');
+
+          const dot2 = doc.querySelector('#pageDots button:nth-child(2)');
+          await tap(win,dot2);
+          assert(doc.querySelector('#pageNow').textContent === '2','TouchEvent 导航失败');
+          pass('真实触控导航');
+
+          const slider = doc.querySelector('#valueSlider');
+          const sliderBox = slider.getBoundingClientRect();
+          await drag(win,slider,
+            {x:sliderBox.left+sliderBox.width*.12,y:sliderBox.top+sliderBox.height/2},
+            {x:sliderBox.left+sliderBox.width*.78,y:sliderBox.top+sliderBox.height/2});
+          const sliderValue = Number(slider.value);
+          assert(sliderValue >= 76 && sliderValue <= 80,`TouchEvent 滑杆值异常：${sliderValue}`);
+          assert(doc.querySelectorAll('#hundredBoard i.filled').length === sliderValue,'触控滑杆未同步百格图');
+          pass('真实触控拖动滑杆');
+
+          const palette = doc.querySelector('#annotationPalette');
+          const handle = doc.querySelector('#paletteHandle');
+          const beforeHover = palette.getBoundingClientRect();
+          const hx = beforeHover.left + 35;
+          const hy = beforeHover.top + 24;
+          penEvent(win,handle,'pointerdown',51,hx,hy,1,.5);
+          penEvent(win,win,'pointermove',51,hx-150,hy+60,0,0);
+          const afterHover = palette.getBoundingClientRect();
+          assert(Math.abs(afterHover.left-beforeHover.left)<2 && Math.abs(afterHover.top-beforeHover.top)<2,'手写笔悬停移动了工具栏');
+          penEvent(win,win,'pointerup',51,hx-150,hy+60,0,0);
+          pass('工具栏手写笔悬停安全');
+
+          const handleBox = handle.getBoundingClientRect();
+          await drag(win,handle,
+            {x:handleBox.left+handleBox.width/2,y:handleBox.top+handleBox.height/2},
+            {x:handleBox.left-165,y:handleBox.top+82});
+          const movedPalette = palette.getBoundingClientRect();
+          assert(Math.abs(movedPalette.left-beforeHover.left)>90,'真实触控未移动工具栏');
+          assert(palette.classList.contains('collapsed'),'拖动工具栏不应自动展开');
+          pass('真实触控移动工具栏');
+
+          await tap(win,handle);
+          assert(!palette.classList.contains('collapsed'),'真实触控未展开工具栏');
+          const penButton = doc.querySelector('#penBtn');
+          await tap(win,penButton);
+          assert(doc.querySelector('#annotationCanvas').style.pointerEvents === 'auto','画笔开启后画布未接管输入');
+
+          const canvas = doc.querySelector('#annotationCanvas');
+          await drag(win,canvas,{x:420,y:245},{x:650,y:350},6);
+          assert(win.__equivalenceLesson.annotation.getMarks('2').length === 1,'真实触控画笔未建立笔迹');
+          assert(!doc.querySelector('#toolCursor').classList.contains('visible'),'手指触控时不应显示笔形指示器');
+          pass('真实触控画笔');
+
+          const eraserButton = doc.querySelector('#eraserBtn');
+          await tap(win,eraserButton);
+          touch(win,canvas,'touchstart',535,297);
+          touch(win,canvas,'touchend',535,297);
+          await wait(80);
+          assert(win.__equivalenceLesson.annotation.getMarks('2').length === 0,'真实触控整笔橡皮未擦除线段');
+          pass('真实触控整笔橡皮');
+
+          await tap(win,penButton);
+          penEvent(win,canvas,'pointerdown',61,440,250,1,.5);
+          penEvent(win,canvas,'pointermove',61,470,270,1,.5);
+          const hoverStroke = win.__equivalenceLesson.annotation.getMarks('2').at(-1);
+          const beforePoints = hoverStroke.length;
+          penEvent(win,canvas,'pointermove',61,830,270,0,0);
+          assert(hoverStroke.length === beforePoints,'手写笔悬停延长了笔迹');
+          assert(doc.querySelector('#toolCursor').classList.contains('visible'),'手写笔悬停未显示工具位置');
+          penEvent(win,canvas,'pointerup',61,830,270,0,0);
+          pass('手写笔接触与悬停');
+
+          penEvent(win,canvas,'pointerdown',71,500,300,1,.5);
+          const cancelStroke = win.__equivalenceLesson.annotation.getMarks('2').at(-1);
+          penEvent(win,canvas,'pointercancel',71,500,300,0,0);
+          penEvent(win,canvas,'pointermove',71,850,300,1,.5);
+          assert(cancelStroke.length === 1,'pointercancel 后仍延长笔迹');
+
+          penEvent(win,canvas,'pointerdown',72,520,320,1,.5);
+          const lostStroke = win.__equivalenceLesson.annotation.getMarks('2').at(-1);
+          penEvent(win,canvas,'lostpointercapture',72,520,320,0,0);
+          penEvent(win,canvas,'pointermove',72,880,320,1,.5);
+          assert(lostStroke.length === 1,'lostpointercapture 后仍延长笔迹');
+
+          penEvent(win,canvas,'pointerdown',73,540,340,1,.5);
+          const blurStroke = win.__equivalenceLesson.annotation.getMarks('2').at(-1);
+          win.dispatchEvent(new win.Event('blur'));
+          penEvent(win,canvas,'pointermove',73,900,340,1,.5);
+          assert(blurStroke.length === 1,'window blur 后仍延长笔迹');
+          pass('输入中断生命周期');
+
+          const marksBeforeResize = win.__equivalenceLesson.annotation.getMarks('2').length;
+          const canvasWidthBefore = canvas.width;
+          frame.style.width = '1100px';
+          await wait(180);
+          assert(canvas.width !== canvasWidthBefore,'调整尺寸后画布像素宽度未改变');
+          assert(win.__equivalenceLesson.annotation.getMarks('2').length === marksBeforeResize,'调整尺寸后丢失标准化笔迹');
+          frame.style.width = '100%';
+          await wait(180);
+          pass('尺寸变化与笔迹保持');
+
+          await tap(win,doc.querySelector('#clearBtn'));
+          assert(win.__equivalenceLesson.annotation.getMarks('2').length === 0,'清除全部标注失败');
+          await tap(win,handle);
+          assert(palette.classList.contains('collapsed'),'真实触控未收起工具栏');
+          assert(canvas.style.pointerEvents === 'none','收起工具栏后画布未恢复穿透');
+
+          const dot3 = doc.querySelector('#pageDots button:nth-child(3)');
+          await tap(win,dot3);
+          assert(doc.querySelector('#pageNow').textContent === '3','标注关闭后底层导航未响应');
+          assert(win.__equivalenceLesson.annotation.getMarks('3').length === 0,'分页标注未隔离');
+          pass('关闭穿透与分页标注');
+
+          assert(doc.querySelectorAll('#complementBoard i.selected-part').length === 40,'百格图左加数格数错误');
+          assert(doc.querySelectorAll('#complementBoard i.partner-part').length === 60,'百格图右加数格数错误');
+          const rightAddend = doc.querySelector('#pairRightCard');
+          assert(rightAddend.textContent === '60%','右加数初始写法不是60%');
+          await tap(win,rightAddend);
+          assert([...rightAddend.querySelectorAll('.stacked-fraction span')].map(span=>span.textContent).join('/') === '3/5','TouchEvent 未从60%切换到3/5');
+          await tap(win,rightAddend);
+          assert(rightAddend.textContent === '0.6','TouchEvent 未从3/5切换到0.6');
+          await tap(win,rightAddend);
+          assert(rightAddend.textContent === '60%','TouchEvent 未从0.6回到60%');
+          pass('真实触控循环三种表示');
+
+          const dot4 = doc.querySelector('#pageDots button:nth-child(4)');
+          await tap(win,dot4);
+          assert(doc.querySelector('#pageNow').textContent === '4','TouchEvent 未进入碰撞预测页');
+          assert(doc.querySelectorAll('.rule-demo:not([hidden])').length === 0,'作答前不应显示碰撞动画');
+          const firstCollisionAnswer = doc.querySelector('#handCards button');
+          await tap(win,firstCollisionAnswer);
+          assert(doc.querySelectorAll('.rule-demo:not([hidden])').length === 1,'触控作答后应只显示一个碰撞动画');
+          assert(doc.querySelector('.rule-card.revealed')?.dataset.outcome === 'equivalent','触控等值答案未显示抵消动画');
+          assert(doc.querySelector('#rulePrompt').hidden,'触控作答后提示框未隐藏');
+          await tap(win,doc.querySelector('#nextCollision'));
+          assert(doc.querySelectorAll('.rule-demo:not([hidden])').length === 0,'下一组未收起上一组动画');
+          pass('真实触控按答案揭示碰撞动画');
+
+          document.body.dataset.status = 'pass';
+          result.textContent = `PASS：${checks.join('、')}。`;
+        } catch (error) {
+          document.body.dataset.status = 'fail';
+          result.textContent = `FAIL：${error.message}`;
+        }
+      }, { once:true });
+    })();
+  </script>
+</body>
+</html>

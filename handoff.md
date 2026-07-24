@@ -317,7 +317,7 @@ Cloudflare Pages 建议配置：
 Framework preset: None
 Production branch: main
 Root directory: 留空
-Build command: mkdir -p dist && cp index.html dist/index.html
+Build command: sh build-cloudflare.sh
 Build output directory: dist
 Environment variables: 无
 ```
