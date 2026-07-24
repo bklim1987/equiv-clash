@@ -1327,11 +1327,15 @@
         </div>
         <div class="rule-row">
           <div class="rule-tag equal">等值</div>
-          <div class="rule-copy">两数<strong>相等（形态可以不同）</strong> → 原地抵消，后出牌方 <strong>+20 分</strong>、对方 <strong>−20 分</strong>。</div>
+          <div class="rule-copy">两张普通数字牌<strong>相等（形态可以不同）</strong> → 原地抵消，后出牌方 <strong>+20 分</strong>、对方 <strong>−20 分</strong>。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag">对撞</div>
+          <div class="rule-copy">两个 <strong>1.0 金刚</strong>相撞 → 同时抵消，<strong>双方都不加减分</strong>。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag strip">削甲</div>
-          <div class="rule-copy">任何一张牌撞上金刚 → 用 <strong>1.0 减去这张牌</strong>，金刚变回普通单位继续前进。</div>
+          <div class="rule-copy">任何一张普通牌撞上金刚 → 用 <strong>1.0 减去这张牌</strong>，金刚变回普通单位继续前进。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag neutral">进攻</div>
@@ -1875,6 +1879,7 @@
       const x = (a.x + b.x) / 2;
       const lane = a.lane;
       const hasGold = a.kind === 'gold' || b.kind === 'gold';
+      const bothGold = a.kind === 'gold' && b.kind === 'gold';
 
       if (!hasGold && a.value + b.value === 1000) {
         const later = a.born > b.born ? a : b;
@@ -1887,6 +1892,14 @@
         fx(lane, x, 'gold', '1.0 金刚！');
         playTone('gold');
         spawnGold(later.owner, lane, x, t + .01);
+        return true;
+      }
+
+      if (bothGold) {
+        a.removed = true;
+        b.removed = true;
+        fx(lane, x, 'gold', '金刚互相抵消！');
+        playTone('goldClash');
         return true;
       }
 
@@ -2217,6 +2230,7 @@
     function playTone(kind) {
       ensureAudio();
       if (kind === 'gold') { tone(523, .16, 'sine', .06); tone(784, .16, 'sine', .06, .12); tone(1046, .22, 'sine', .06, .24); }
+      else if (kind === 'goldClash') { tone(880, .15, 'triangle', .05, 0, 520); tone(660, .18, 'triangle', .045, .08, 260); }
       else if (kind === 'gain') { tone(180, .12, 'square', .025); tone(420, .22, 'sine', .04, .08, 650); }
       else if (kind === 'strip') { tone(1100, .22, 'sawtooth', .035, 0, 170); }
       else if (kind === 'loss') { tone(140, .22, 'sawtooth', .04, 0, 70); }
