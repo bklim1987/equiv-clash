@@ -239,7 +239,7 @@ Tournament 另以 `tournamentSent` 防止重复发送结果。
 
 只有 URL 中 `mode=tournament` 时启用 Tournament 行为：
 
-- 锁定为标准 14 秒、综合互换、暗牌
+- 对手手牌锁定为明牌；题型与速度继续由 Tournament URL 参数决定
 - 禁用首页设置按钮与游戏中 `H` 明暗牌切换
 - 从 URL 读取玩家名称，支持：
   - A：`playerA`, `playerAName`, `nameA`, `player1`, `player1Name`, `p1`
@@ -328,7 +328,7 @@ Environment variables: 无
 - 正式名称为「等值交易战 / Equivalence Clash」
 - 本项目不是 VIT
 - 主产品为教室大屏横屏双人游戏
-- 题型、速度、明暗牌与 Tournament 锁定规则维持当前实现
+- 一般模式与 Tournament 模式均默认明牌；一般模式仍可切换，Tournament 模式锁定明牌
 - 补牌延迟为 300ms
 - 灰度只表示对应轨道客观不可发射
 - 拦截成功与跨形态命中均显示次数

@@ -1135,7 +1135,18 @@
       .player-controls { padding-inline: 2px; }
       .hand-row { grid-template-columns: repeat(2, minmax(48px, 1fr)) minmax(60px, .9fr) repeat(2, minmax(48px, 1fr)); }
     }
+
+    /* 锦标赛 iframe：首帧即进对局，避免设置页闪现 */
+    html.tournament-launch #setupScreen { display: none !important; }
+    html.tournament-launch #gameScreen { display: flex !important; }
+    html.tournament-launch #startCountdown { display: grid !important; }
   </style>
+  <script>
+    (function () {
+      if (new URLSearchParams(location.search).get('mode') !== 'tournament') return;
+      document.documentElement.classList.add('tournament-launch');
+    })();
+  </script>
 </head>
 <body>
   <main>
@@ -1182,8 +1193,8 @@
           <div class="setting">
             <h2><span class="step-number">3</span> 对手手牌</h2>
             <div class="seg reveal-grid">
-              <button class="choice selected" data-setting="reveal" data-value="false">🙈 暗牌挑战</button>
-              <button class="choice" data-setting="reveal" data-value="true">👀 明牌练习</button>
+              <button class="choice" data-setting="reveal" data-value="false">🙈 暗牌挑战</button>
+              <button class="choice selected" data-setting="reveal" data-value="true">👀 明牌练习</button>
             </div>
           </div>
         </div>
@@ -1427,7 +1438,7 @@
         ])
       )
     ));
-    const settings = { forms: isTournament ? 'D' : 'B', speed: '14', reveal: false };
+    const settings = { forms: isTournament ? 'D' : 'B', speed: '14', reveal: true };
 
     let game = null;
     let rafId = 0;
@@ -1521,9 +1532,9 @@
         const difficultyKey = query.get('difficulty') || 'standard14';
         settings.forms = TOPIC_TO_FORM[topicKey] || 'B';
         settings.speed = DIFFICULTY_TO_SPEED[difficultyKey] || '14';
-        settings.reveal = false;
+        settings.reveal = true;
         $('#modeNote').textContent =
-          `锦标赛 · ${FORM_DISPLAY[settings.forms] || settings.forms} · ${settings.speed} 秒 · 暗牌`;
+          `锦标赛 · ${FORM_DISPLAY[settings.forms] || settings.forms} · ${settings.speed} 秒 · 明牌`;
         $('.result-actions').style.display = 'none';
       } else {
         $('#modeNote').textContent = '一般模式 · 设置可调整';
