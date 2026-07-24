@@ -579,7 +579,7 @@
       line-height: 1;
       text-shadow: 0 0 18px #ffd54aaa, 0 10px 40px #000;
     }
-    .countdown-number.pop { animation: countdownPop .9s cubic-bezier(.2,.85,.25,1); }
+    .countdown-number.pop { animation: countdownPop .9s cubic-bezier(.2,.85,.25,1) forwards; }
     @keyframes countdownPop {
       0% { opacity: 0; transform: scale(.35); }
       28% { opacity: 1; transform: scale(1.12); }
@@ -2268,7 +2268,10 @@
     window.addEventListener('resize', () => game?.units.forEach(positionUnit));
     renderPlayerNames();
     initSettings();
-    if (isTournament) resetGame();
+    if (isTournament) {
+      resetGame();
+      document.documentElement.classList.remove('tournament-launch');
+    }
   </script>
 </body>
 </html>
