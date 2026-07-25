@@ -16,6 +16,8 @@ const recordHelpersSource = source.match(/function recordGoldFinishes\(a, b\) \{
 assert(recordHelpersSource, 'result-metric helpers should be extractable from index.html');
 const shiftScoreSource = source.match(/function shiftScore\(gainingId, requestedPoints, source\) \{[\s\S]*?\n    \}(?=\n\n    function resolveCollisions)/);
 assert(shiftScoreSource, 'score-ledger transfer should be extractable from index.html');
+const hitBaseSource = source.match(/function hitBase\(unit\) \{[\s\S]*?\n    \}(?=\n\n    function shiftScore)/);
+assert(hitBaseSource, 'base-hit scoring should be extractable from index.html');
 
 function makeStats() {
   return {
@@ -266,3 +268,43 @@ console.log('Collision rules verified: gold clash, interception, redeal rescue, 
 }
 
 console.log('Score ledger verified: recorded sources reconstruct each player score delta.');
+
+{
+  const transfers = [];
+  const hitBaseContext = {
+    CONFIG: { GOLD_POINTS: 100 },
+    other: id => id === 'A' ? 'B' : 'A',
+    pointsFromValue: value => Math.round(value / 10),
+    shiftScore(owner, points, source) {
+      transfers.push({ owner, points, source });
+      return points;
+    },
+    $: () => ({
+      offsetWidth: 0,
+      classList: { remove() {}, add() {} }
+    }),
+    fx() {},
+    playTone() {}
+  };
+  vm.createContext(hitBaseContext);
+  vm.runInContext(`${hitBaseSource[0]}; this.hitBase = hitBase;`, hitBaseContext);
+
+  hitBaseContext.hitBase({ owner: 'A', lane: 0, kind: 'attack', value: 400 });
+  hitBaseContext.hitBase({ owner: 'A', lane: 0, kind: 'gold', value: 1000 });
+  hitBaseContext.hitBase({
+    owner: 'A',
+    lane: 0,
+    kind: 'attack',
+    value: 700,
+    strippedGold: true
+  });
+
+  assert.deepEqual(transfers, [
+    { owner: 'A', points: 40, source: 'ordinaryBasePoints' },
+    { owner: 'A', points: 100, source: 'goldBasePoints' },
+    { owner: 'A', points: 70, source: 'goldBasePoints' }
+  ]);
+}
+
+assert(source.includes("[m.goldBasePoints, '金刚攻势', 'gain']"));
+console.log('Gold offense verified: direct and stripped-gold base points share one ledger source.');

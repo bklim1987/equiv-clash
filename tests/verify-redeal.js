@@ -211,9 +211,10 @@ for (const label of ['凑整反弹', '等值抵消', '削甲成功', '迎击成�
 for (const removedLabel of ['平均应对', '被直接反弹']) {
   assert(!html.includes(`'${removedLabel}'`), `the result screen should remove ${removedLabel}`);
 }
-for (const ledgerLabel of ['普通牌攻入', '金刚攻入', '等值奖励', '本局失分']) {
+for (const ledgerLabel of ['普通牌攻入', '金刚攻势', '等值奖励', '本局失分']) {
   assert(html.includes(`'${ledgerLabel}'`), `the score ledger should include ${ledgerLabel}`);
 }
+assert(!html.includes("'金刚攻入'"), 'the ledger should no longer imply that only gold-form base hits count');
 assert.equal((html.match(/>胜负账本<\/div>/g) || []).length, 2, 'both result panels should label the score ledger');
 assert.equal((html.match(/>数学与防守表现<\/div>/g) || []).length, 2, 'both result panels should separate learning metrics');
 assert(!html.includes('这些次数表示本局完成的数学判断与防守动作'), 'the result should not add an explanatory sentence');

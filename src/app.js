@@ -576,7 +576,7 @@
     function hitBase(unit) {
       const targetId = other(unit.owner);
       const points = unit.kind === 'gold' ? CONFIG.GOLD_POINTS : pointsFromValue(unit.value);
-      const source = unit.kind === 'gold' ? 'goldBasePoints' : 'ordinaryBasePoints';
+      const source = unit.kind === 'gold' || unit.strippedGold ? 'goldBasePoints' : 'ordinaryBasePoints';
       const shifted = shiftScore(unit.owner, points, source);
       unit.removed = true;
       if (!shifted) return;
@@ -976,7 +976,7 @@
       const m = game.players[playerId].stats;
       const ledgerItems = [
         [m.ordinaryBasePoints, '普通牌攻入', 'gain'],
-        [m.goldBasePoints, '金刚攻入', 'gain'],
+        [m.goldBasePoints, '金刚攻势', 'gain'],
         [m.equivalencePoints, '等值奖励', 'gain'],
         [m.pointsLost, '本局失分', 'loss']
       ];
