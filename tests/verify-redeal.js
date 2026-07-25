@@ -59,6 +59,7 @@ function inventory(player) {
   assert.equal(player.deck.length, 1, 'only three deck cards should be drawn when the old hand has an answer');
   assert.deepEqual([...player.discard], [200, 300, 400]);
   assert(nextHand.every(card => card.form === 'decimal'), 'all four visible forms should be freshly randomized');
+  assert(nextHand.every(card => card.fromRedeal), 'all four redealt cards should carry rescue provenance');
   assert.deepEqual(inventory(player), before, 'preserving an answer should not create or lose card values');
 }
 
@@ -203,5 +204,21 @@ assert(/opacity:\s*\.58/.test(disabledRedealRule), 'an unavailable redeal button
 
 const trackLabelRule = html.match(/\.lane-status-track\s*\{([\s\S]*?)\}/)?.[1] || '';
 assert(/color:\s*#9199aa/.test(trackLabelRule), 'lane labels should use the same neutral color as the attack-slot label');
+
+for (const label of ['凑整反弹', '等值抵消', '削甲成功', '迎击成功', '迎击落空', '跨形态命中', '重配救援', '金刚终结']) {
+  assert(html.includes(`'${label}'`), `the result screen should include ${label}`);
+}
+for (const removedLabel of ['平均应对', '被直接反弹']) {
+  assert(!html.includes(`'${removedLabel}'`), `the result screen should remove ${removedLabel}`);
+}
+for (const ledgerLabel of ['普通牌攻入', '金刚攻入', '等值奖励', '本局失分']) {
+  assert(html.includes(`'${ledgerLabel}'`), `the score ledger should include ${ledgerLabel}`);
+}
+assert.equal((html.match(/>胜负账本<\/div>/g) || []).length, 2, 'both result panels should label the score ledger');
+assert.equal((html.match(/>数学与防守表现<\/div>/g) || []).length, 2, 'both result panels should separate learning metrics');
+assert(!html.includes('这些次数表示本局完成的数学判断与防守动作'), 'the result should not add an explanatory sentence');
+assert(html.includes("punct.textContent = '!'"), 'the result title should use a narrow exclamation glyph');
+assert(html.includes("title.setAttribute('aria-label', `${text}！`)"), 'the optical punctuation adjustment should preserve Chinese screen-reader text');
+assert(!html.includes("`${PLAYER_NAMES[winner]} 获胜！`"), 'the result title should not use the visually off-center full-width glyph inline');
 
 console.log('Redeal verified: guarantee logic, independent buttons, and read-only lane-status styling.');
