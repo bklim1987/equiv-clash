@@ -877,7 +877,7 @@
     .player-controls {
       min-width: 0;
       display: grid;
-      grid-template-rows: auto 28px auto;
+      grid-template-rows: auto 44px auto;
       gap: 6px;
       padding: 6px 8px;
       border-radius: 16px;
@@ -893,7 +893,7 @@
       align-items: stretch;
     }
 
-    .card, .lane-status {
+    .card {
       min-width: 44px;
       border-radius: 14px;
       touch-action: none;
@@ -951,6 +951,7 @@
     .card-zone-label.bottom { bottom: 4px; }
     .card.card-toggle-top { animation: cardToggleTop .36s ease; }
     .card.card-toggle-bottom { animation: cardToggleBottom .36s ease; }
+    .card.redeal-shuffle { animation: redealShuffle .58s cubic-bezier(.2, .8, .25, 1); }
     @keyframes cardToggleTop {
       0%, 100% { transform: perspective(420px) rotateX(0) scale(1); filter: brightness(1); }
       38% { transform: perspective(420px) rotateX(11deg) translateY(3px) scale(.95); filter: brightness(1.65); border-color: var(--player); }
@@ -961,49 +962,131 @@
       38% { transform: perspective(420px) rotateX(-11deg) translateY(-3px) scale(.95); filter: brightness(1.65); border-color: var(--player); }
       72% { transform: perspective(420px) rotateX(3deg) scale(1.02); }
     }
+    @keyframes redealShuffle {
+      0%, 100% { transform: perspective(420px) rotateY(0) scale(1); filter: brightness(1); }
+      42% { transform: perspective(420px) rotateY(88deg) translateY(-5px) scale(.88); filter: brightness(1.7); }
+      58% { transform: perspective(420px) rotateY(-72deg) translateY(3px) scale(.9); filter: brightness(1.5); }
+      82% { transform: perspective(420px) rotateY(8deg) scale(1.03); filter: brightness(1.15); }
+    }
 
     .fire-stack {
       display: grid;
       grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 5px;
+      gap: 0;
     }
     .lane-status {
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       min-height: 0;
+      padding: 5px 2px;
       border: 0;
-      border-radius: 10px;
-      background: #30384a;
+      border-radius: 0;
+      color: #bbc2d0;
+      background: transparent;
       font-size: 13px;
       font-weight: 950;
-      line-height: 1;
+      line-height: 1.15;
       text-align: center;
-      white-space: nowrap;
+      white-space: normal;
       pointer-events: none;
-      transition: filter .12s ease, opacity .12s ease, background .12s ease;
+      transition: color .12s ease, opacity .12s ease;
     }
-    .lane-status.intercept-ready { color: #251e00; background: var(--gold); animation: firePulse .7s infinite alternate; }
-    .lane-status.blocked { color: #858b98; background: #242832; filter: grayscale(1); opacity: .62; animation: none; box-shadow: none; }
-    @keyframes firePulse { to { box-shadow: 0 0 16px #ffd54a99; } }
+    .lane-status-track { color: #9199aa; }
+    .lane-status-dot {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #67e8a5;
+      box-shadow: 0 0 0 3px #67e8a51f;
+    }
+    .lane-status.can-fire { color: #67e8a5; }
+    .lane-status.can-fire .lane-status-dot {
+      animation: statusDotPulseGreen .7s infinite alternate;
+    }
+    .lane-status.intercept-ready { color: #ffe47d; }
+    .lane-status.intercept-ready .lane-status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 0 3px #ffd54a24;
+      animation: statusDotPulse .7s infinite alternate;
+    }
+    .lane-status.blocked .lane-status-dot {
+      background: #42495a;
+      box-shadow: none;
+      animation: none;
+    }
+    @keyframes statusDotPulseGreen { to { box-shadow: 0 0 0 5px #67e8a538, 0 0 10px #67e8a588; } }
+    @keyframes statusDotPulse { to { box-shadow: 0 0 0 5px #ffd54a38, 0 0 10px #ffd54a88; } }
 
     .slots {
-      min-height: 19px;
       display: grid;
       place-items: center;
+      gap: 3px;
+      padding: 7px 1px;
+      border-top: 1px solid #343b4d;
+      border-bottom: 1px solid #343b4d;
+      color: #9199aa;
+      font-size: 10px;
+      font-weight: 850;
+      line-height: 1;
+      text-align: center;
+      white-space: normal;
+      pointer-events: none;
+    }
+    .slots-dots {
       color: #67e8a5;
       font-size: 11px;
-      font-weight: 850;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+    .slots.full .slots-dots { color: #ff767b; animation: timerPulse .6s infinite alternate; }
+
+    .redeal-button {
+      display: grid;
+      place-items: center;
+      min-width: 112px;
+      min-height: 44px;
+      padding: 7px 12px;
+      border: 1px solid #525b70;
+      border-radius: 12px;
+      color: #cdd3df;
+      background: #292f3d;
+      box-shadow: inset 0 1px 0 #ffffff10;
+      cursor: pointer;
+      touch-action: none;
+      transition: color .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease, transform .12s ease;
+    }
+    .redeal-button:disabled,
+    .redeal-button.used {
+      color: #737b8c;
+      background: #202530;
+      border-color: #353c4c;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: .58;
+    }
+    .redeal-button:not(:disabled):active { transform: translateY(2px) scale(.97); }
+    .redeal-label {
+      font-size: 13px;
+      font-weight: 1000;
       line-height: 1;
       white-space: nowrap;
     }
-    .slots.full { color: #ff767b; animation: timerPulse .6s infinite alternate; }
 
     .deck-counts {
-      display: grid;
-      grid-template-columns: repeat(8, 24px);
+      display: flex;
+      align-items: center;
       justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .deck-counts-half {
+      display: grid;
+      grid-template-columns: repeat(4, 24px);
       gap: 4px;
-      min-height: 24px;
     }
 
     .deck-count-cell {
@@ -1024,7 +1107,8 @@
     .deck-count-cell.empty { color: #6f7788; background: #191e29; }
 
     .player-hint {
-      min-height: 28px;
+      min-width: 0;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1257,15 +1341,19 @@
             <button class="card" data-player="A" data-slot="0"></button>
             <button class="card" data-player="A" data-slot="1"></button>
             <div class="fire-stack">
-              <div class="lane-status" data-player="A" data-lane="0">轨1 · 发射</div>
-              <span id="slotsA" class="slots">进攻名额 ●●</span>
-              <div class="lane-status" data-player="A" data-lane="1">轨2 · 发射</div>
+              <div class="lane-status can-fire" data-player="A" data-lane="0"><span class="lane-status-track">轨1</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
+              <div id="slotsA" class="slots"><span>进攻名额</span><span class="slots-dots">●●</span></div>
+              <div class="lane-status can-fire" data-player="A" data-lane="1"><span class="lane-status-track">轨2</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
             </div>
             <button class="card" data-player="A" data-slot="2"></button>
             <button class="card" data-player="A" data-slot="3"></button>
           </div>
           <div id="hintA" class="player-hint" role="status" aria-live="polite"></div>
-          <div id="deckCountsA" class="deck-counts" aria-label="A 牌库各数值剩余数量"></div>
+          <div id="deckCountsA" class="deck-counts" aria-label="A 牌库各数值剩余数量">
+            <div class="deck-counts-half deck-counts-first"></div>
+            <button class="redeal-button" data-player="A" disabled><span class="redeal-label">重新配牌 ×1</span></button>
+            <div class="deck-counts-half deck-counts-last"></div>
+          </div>
         </section>
 
         <section class="player-controls b" data-player="B">
@@ -1273,15 +1361,19 @@
             <button class="card" data-player="B" data-slot="0"></button>
             <button class="card" data-player="B" data-slot="1"></button>
             <div class="fire-stack">
-              <div class="lane-status" data-player="B" data-lane="0">轨1 · 发射</div>
-              <span id="slotsB" class="slots">进攻名额 ●●</span>
-              <div class="lane-status" data-player="B" data-lane="1">轨2 · 发射</div>
+              <div class="lane-status can-fire" data-player="B" data-lane="0"><span class="lane-status-track">轨1</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
+              <div id="slotsB" class="slots"><span>进攻名额</span><span class="slots-dots">●●</span></div>
+              <div class="lane-status can-fire" data-player="B" data-lane="1"><span class="lane-status-track">轨2</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
             </div>
             <button class="card" data-player="B" data-slot="2"></button>
             <button class="card" data-player="B" data-slot="3"></button>
           </div>
           <div id="hintB" class="player-hint" role="status" aria-live="polite"></div>
-          <div id="deckCountsB" class="deck-counts" aria-label="B 牌库各数值剩余数量"></div>
+          <div id="deckCountsB" class="deck-counts" aria-label="B 牌库各数值剩余数量">
+            <div class="deck-counts-half deck-counts-first"></div>
+            <button class="redeal-button" data-player="B" disabled><span class="redeal-label">重新配牌 ×1</span></button>
+            <div class="deck-counts-half deck-counts-last"></div>
+          </div>
         </section>
       </div>
     </section>
@@ -1339,11 +1431,15 @@
         </div>
         <div class="rule-row">
           <div class="rule-tag neutral">进攻</div>
-          <div class="rule-copy">点击任一卡牌的<strong>上方发往轨道 1</strong>、<strong>下方发往轨道 2</strong>；卡牌中间只显示数字，不响应点击。中间状态格只显示「发射／拦截 ×N」，不能点击。</div>
+          <div class="rule-copy">点击任一卡牌的<strong>上方发往轨道 1</strong>、<strong>下方发往轨道 2</strong>；卡牌中间只显示数字，不响应点击。中央文字只显示「可出击／仅可迎击 ×N／进攻已满」，不能点击。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag intercept">拦截</div>
-          <div class="rule-copy">敌方单位越过中线，对应轨道按钮显示<strong>拦截 ×N</strong>。每个来犯单位只给一次拦截机会（打空也算用掉）；拦截牌越过中线即消散。</div>
+          <div class="rule-copy">敌方单位越过中线，对应轨道状态切换为<strong>仅可迎击 ×N</strong>。下一次出牌会强制成为迎击牌；每个来犯单位只给一次机会（打空也算用掉），迎击牌越过中线即消散。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag neutral">配牌</div>
+          <div class="rule-copy">每人每局可使用一次<strong>重新配牌</strong>。敌人越过中线后按钮恢复普通外观；四张牌会翻面重排，并保证至少一张能应对预计最先撞家的敌人，但<strong>不会标出答案</strong>。</div>
         </div>
         <div class="rule-row">
           <div class="rule-tag neutral">胜负</div>
@@ -1503,20 +1599,89 @@
         deck: buildDeck(),
         discard: [],
         drawQueue: [],
+        redealUsed: false,
         lastInputs: new Map(),
         stats: newStats()
       };
     }
 
-    function drawCard(player, slot) {
+    function drawValue(player) {
       if (player.deck.length === 0) {
         player.deck = shuffle(player.discard);
         player.discard = [];
       }
       const value = player.deck.pop();
+      return value;
+    }
+
+    function makeCard(value) {
+      if (value === undefined) return null;
+      return { value, form: randomFrom(FORM_SETS[settings.forms]) };
+    }
+
+    function drawCard(player, slot) {
+      const value = drawValue(player);
       if (value === undefined) return;
-      const form = randomFrom(FORM_SETS[settings.forms]);
-      player.hand[slot] = { value, form };
+      player.hand[slot] = makeCard(value);
+    }
+
+    function responseValuesFor(threat) {
+      if (threat.kind === 'gold') return [...VALUES];
+      return [...new Set([threat.value, 1000 - threat.value])];
+    }
+
+    function threatTimeToBase(threat) {
+      const distance = threat.dir > 0
+        ? CONFIG.UNIT_END - threat.x
+        : threat.x - CONFIG.UNIT_START;
+      return distance / (threat.kind === 'gold' ? CONFIG.GOLD_SPEED : 1);
+    }
+
+    function mostUrgentThreat(playerId) {
+      return activeThreats(playerId)
+        .sort((a, b) => threatTimeToBase(a) - threatTimeToBase(b))[0] || null;
+    }
+
+    function takeMatchingValue(player, validValues) {
+      const valid = new Set(validValues);
+      for (const pile of [player.deck, player.discard]) {
+        const candidates = pile
+          .map((value, index) => valid.has(value) ? index : -1)
+          .filter(index => index >= 0);
+        if (!candidates.length) continue;
+        const index = randomFrom(candidates);
+        return pile.splice(index, 1)[0];
+      }
+      return randomFrom(validValues);
+    }
+
+    function redealHand(player, threat) {
+      const validValues = responseValuesFor(threat);
+      const valid = new Set(validValues);
+      const validCards = player.hand.filter(card => card && valid.has(card.value));
+      let guaranteedValue;
+
+      if (validCards.length) {
+        const keptCard = randomFrom(validCards);
+        guaranteedValue = keptCard.value;
+        let kept = false;
+        for (const card of player.hand) {
+          if (!kept && card === keptCard) {
+            kept = true;
+            continue;
+          }
+          if (card) player.discard.push(card.value);
+        }
+      } else {
+        for (const card of player.hand) {
+          if (card) player.discard.push(card.value);
+        }
+        guaranteedValue = takeMatchingValue(player, validValues);
+      }
+
+      const nextHand = [makeCard(guaranteedValue)];
+      while (nextHand.length < CONFIG.HAND) nextHand.push(makeCard(drawValue(player)));
+      return shuffle(nextHand);
     }
 
     function showScreen(id) {
@@ -1662,6 +1827,42 @@
       }
       renderLaneStatusAndMeta(playerId);
       setTimeout(() => renderControls(playerId), 180);
+    }
+
+    function handleRedeal(e) {
+      e.preventDefault();
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!game?.running || game.phase !== 'playing') return;
+
+      const playerId = e.currentTarget.dataset.player;
+      const player = game.players[playerId];
+      if (player.redealUsed || !inputAllowed(player, 'redeal')) return;
+      if (player.hand.some(card => !card) || player.drawQueue.length) {
+        showPlayerHint(playerId, '补牌完成后再重新配牌');
+        playTone('blocked');
+        return;
+      }
+
+      const threat = mostUrgentThreat(playerId);
+      if (!threat) {
+        showPlayerHint(playerId, '敌人越过中线后才能重新配牌');
+        playTone('blocked');
+        return;
+      }
+
+      player.hand = redealHand(player, threat);
+      player.redealUsed = true;
+      renderControls(playerId);
+      if (settings.reveal) renderOpponentHands();
+      const cards = $$(`.card[data-player="${playerId}"]`);
+      cards.forEach(card => card.classList.remove('redeal-shuffle'));
+      void cards[0]?.offsetWidth;
+      cards.forEach(card => {
+        card.classList.add('redeal-shuffle');
+        setTimeout(() => card.classList.remove('redeal-shuffle'), 620);
+      });
+      showPlayerHint(playerId, '重新配牌！找出能挡住最前来牌的牌');
+      playTone('redeal');
     }
 
     function activeThreats(playerId, lane = null) {
@@ -2114,23 +2315,47 @@
         const canUse = laneThreats.length > 0 || attacks < CONFIG.UNIT_CAP;
         status.classList.toggle('intercept-ready', laneThreats.length > 0);
         status.classList.toggle('blocked', !canUse);
+        status.classList.toggle('can-fire', laneThreats.length === 0 && canUse);
         const laneNumber = laneIndex + 1;
-        const actionText = laneThreats.length ? `拦截 ×${laneThreats.length}` : '发射';
-        status.textContent = `轨${laneNumber} · ${actionText}`;
-        status.setAttribute('aria-label', `轨道 ${laneNumber}：${actionText}`);
+        const stateText = laneThreats.length
+          ? `仅可迎击 ×${laneThreats.length}`
+          : canUse ? '可出击' : '进攻已满';
+        $('.lane-status-text', status).textContent = stateText;
+        status.setAttribute('aria-label', `轨道 ${laneNumber}：${stateText}`);
       });
 
       const slotEl = $('#slots' + playerId);
       const open = Math.max(0, CONFIG.UNIT_CAP - attacks);
-      slotEl.textContent = `进攻名额 ${'●'.repeat(open)}${'○'.repeat(attacks)}`;
+      $('.slots-dots', slotEl).textContent = `${'●'.repeat(open)}${'○'.repeat(attacks)}`;
       slotEl.classList.toggle('full', open === 0);
+
+      const redealButton = $(`.redeal-button[data-player="${playerId}"]`);
+      const redealLabel = $('.redeal-label', redealButton);
+      const hasThreat = Boolean(mostUrgentThreat(playerId));
+      const handReady = player.hand.every(Boolean) && player.drawQueue.length === 0;
+      const canRedeal = game.running && game.phase === 'playing' && !player.redealUsed && hasThreat && handReady;
+      redealButton.disabled = !canRedeal;
+      redealButton.classList.toggle('ready', canRedeal);
+      redealButton.classList.toggle('used', player.redealUsed);
+      redealLabel.textContent = player.redealUsed ? '配牌已用' : '重新配牌 ×1';
+      redealButton.setAttribute(
+        'aria-label',
+        player.redealUsed
+          ? '本局重新配牌机会已使用'
+          : hasThreat
+            ? '重新配牌一次，保证至少一张牌能应对最先撞家的敌人'
+            : '重新配牌一次，敌人越过中线后可用'
+      );
 
       const remainingByValue = new Map(VALUES.map(value => [value, 0]));
       player.deck.forEach(value => remainingByValue.set(value, remainingByValue.get(value) + 1));
-      $('#deckCounts' + playerId).innerHTML = VALUES.map(value => {
+      const deckCells = VALUES.map(value => {
         const count = remainingByValue.get(value);
         return `<span class="deck-count-cell${count === 0 ? ' empty' : ''}" aria-label="${LABELS[value].decimal} 剩余 ${count} 张">${count}</span>`;
-      }).join('');
+      });
+      const deckCounts = $('#deckCounts' + playerId);
+      $('.deck-counts-first', deckCounts).innerHTML = deckCells.slice(0, 4).join('');
+      $('.deck-counts-last', deckCounts).innerHTML = deckCells.slice(4).join('');
     }
 
     function renderOpponentHands() {
@@ -2237,6 +2462,7 @@
       else if (kind === 'miss') { tone(120, .12, 'square', .025); }
       else if (kind === 'blocked') { tone(95, .08, 'square', .02); }
       else if (kind === 'launch') { tone(240, .07, 'triangle', .025, 0, 410); }
+      else if (kind === 'redeal') { tone(330, .08, 'triangle', .035); tone(440, .09, 'triangle', .04, .08); tone(660, .14, 'sine', .045, .16); }
       else if (kind === 'select') { tone(480, .045, 'sine', .018); }
       else if (kind === 'win') { tone(392, .18, 'sine', .05); tone(523, .18, 'sine', .05, .15); tone(659, .3, 'sine', .05, .3); }
     }
@@ -2271,6 +2497,7 @@
 
     $$('.choice').forEach(btn => btn.addEventListener('click', applySetting));
     $$('.card').forEach(btn => btn.addEventListener('pointerdown', handleCard));
+    $$('.redeal-button').forEach(btn => btn.addEventListener('pointerdown', handleRedeal));
     $('#startBtn').addEventListener('click', resetGame);
     $('#rematchBtn').addEventListener('click', resetGame);
     $('#settingsBtn').addEventListener('click', () => { showScreen('setupScreen'); initSettings(); });
