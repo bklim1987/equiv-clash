@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>等值交易战 · Equivalence Clash</title>
+  <meta name="description" content="双人分数、小数与百分比等值对战游戏。看懂对手的数，守住基地，发动反击！">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="等值交易战 · Equivalence Clash">
+  <meta property="og:description" content="看懂对手的数，守住基地，发动反击！">
+  <meta property="og:image" content="https://img.bklim.app/equivclash-thumbnail.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1254">
+  <meta property="og:image:height" content="1254">
+  <meta property="og:image:alt" content="等值交易战：3/4 与 75% 的双人数学对战">
+  <style>/*__INLINE_GAME_CSS__*/</style>
+  <script>/*__INLINE_TOURNAMENT_BOOTSTRAP__*/</script>
+</head>
+<body>
+  <main>
+    <section id="setupScreen" class="screen active" aria-label="开局设置">
+      <div class="setup-card">
+        <div class="setup-title-row">
+          <div class="title-lockup">
+            <p class="game-kicker"><span class="bolt" aria-hidden="true">⚡</span> 双人数学对战</p>
+            <h1>等值<span class="title-pop">交易战</span></h1>
+            <p class="subtitle"><strong>看懂对手的数，</strong>守住基地，发动反击！</p>
+            <div class="home-entry-row">
+              <a class="secondary learn-entry" href="https://equiv-clash.bklim.app/explore" target="_blank" rel="noopener">🎓 先备教学</a>
+              <button id="rulesBtn" class="secondary rules-entry">📖 游戏规则</button>
+            </div>
+          </div>
+          <div class="hero-battle" aria-hidden="true">
+            <div class="mini-base a">A</div>
+            <div class="hero-number left"><span class="stacked-fraction"><span class="numerator">3</span><span class="denominator">4</span></span></div>
+            <div class="hero-versus">=</div>
+            <div class="hero-number right">75%</div>
+            <div class="mini-base b">B</div>
+            <span class="hero-spark s1">✦</span>
+            <span class="hero-spark s2">✦</span>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="setting">
+            <h2><span class="step-number">1</span> 选择题型 <span class="setting-hint">数字怎么变身？</span></h2>
+            <div class="seg form-grid" id="formChoices">
+              <button class="choice" data-setting="forms" data-value="A">小数 ↔ 分数</button>
+              <button class="choice selected" data-setting="forms" data-value="B">小数 ↔ 百分比</button>
+              <button class="choice" data-setting="forms" data-value="C">分数 ↔ 百分比</button>
+              <button class="choice" data-setting="forms" data-value="D">综合互换</button>
+            </div>
+          </div>
+          <div class="setting">
+            <h2><span class="step-number">2</span> 选择速度</h2>
+            <div class="seg">
+              <button class="choice selected" data-setting="speed" data-value="14">标准 14 秒</button>
+              <button class="choice" data-setting="speed" data-value="20">慢速 20 秒</button>
+            </div>
+          </div>
+          <div class="setting">
+            <h2><span class="step-number">3</span> 对手手牌</h2>
+            <div class="seg reveal-grid">
+              <button class="choice" data-setting="reveal" data-value="false">🙈 暗牌挑战</button>
+              <button class="choice selected" data-setting="reveal" data-value="true">👀 明牌练习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rules-strip" aria-label="三条主要规则">
+          <div class="rule-chip"><span class="rule-icon">1</span><div><strong>凑成 1，召唤金刚</strong><span class="rule-copy-small">0.6 + 40% → 强力反弹</span></div></div>
+          <div class="rule-chip equal"><span class="rule-icon">=</span><div><strong>找到等值，奖励加分</strong><span class="rule-copy-small">3/4 = 75% → +20 分</span></div></div>
+          <div class="rule-chip intercept"><span class="rule-icon">!</span><div><strong>敌人过线，马上迎击</strong><span class="rule-copy-small">选对数字，守住自己的基地</span></div></div>
+        </div>
+
+        <div class="setup-actions">
+          <div id="modeNote" class="mode-note">一般模式 · 设置可调整</div>
+          <button id="startBtn" class="primary">开始 120 秒对战 <span class="start-arrow" aria-hidden="true">▶</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen" aria-label="游戏主画面">
+      <div id="startCountdown" class="countdown-overlay" aria-live="assertive" aria-label="开局倒数">
+        <div id="countdownNumber" class="countdown-number">3</div>
+      </div>
+      <header id="scoreTug" class="score-tug" role="group" aria-label="实时分数：玩家 A 500 分，玩家 B 500 分，双方持平">
+        <div class="score-tug-row">
+          <div class="live-score a">
+            <strong id="liveScoreA">500</strong>
+            <span id="playerNameA" class="player-name">玩家 A</span>
+            <span id="scoreDeltaA" class="live-score-delta"></span>
+          </div>
+          <div id="timer" class="timer">2:00</div>
+          <div class="live-score b">
+            <span id="scoreDeltaB" class="live-score-delta"></span>
+            <span id="playerNameB" class="player-name">玩家 B</span>
+            <strong id="liveScoreB">500</strong>
+          </div>
+        </div>
+        <div class="tug-track" aria-hidden="true">
+          <div id="tugFillA" class="tug-fill a"></div>
+          <div id="tugFillB" class="tug-fill b"></div>
+          <div class="tug-midline"></div>
+          <div id="tugMarker" class="tug-marker"><span class="finish-flag">🏁</span></div>
+        </div>
+      </header>
+
+      <div id="opponentStrip" class="opponent-strip hidden" aria-label="明牌区">
+        <div id="opponentForA" class="mini-hand left"><span class="mini-label">B 的手牌</span></div>
+        <div id="opponentForB" class="mini-hand right"><span class="mini-label">A 的手牌</span></div>
+      </div>
+
+      <div id="battlefield" aria-label="共享双轨战场">
+        <div id="baseA" class="base a">A 基地</div>
+        <div id="lane0" class="lane" data-lane="0" data-label="轨道 1"></div>
+        <div id="lane1" class="lane" data-lane="1" data-label="轨道 2"></div>
+        <div class="midline"><span>中线</span></div>
+        <div id="baseB" class="base b">B 基地</div>
+      </div>
+
+      <div class="controls">
+        <section class="player-controls a" data-player="A">
+          <div class="hand-row">
+            <button class="card" data-player="A" data-slot="0"></button>
+            <button class="card" data-player="A" data-slot="1"></button>
+            <div class="fire-stack">
+              <div class="lane-status can-fire" data-player="A" data-lane="0"><span class="lane-status-track">轨1</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
+              <div id="slotsA" class="slots"><span>进攻名额</span><span class="slots-dots">●●</span></div>
+              <div class="lane-status can-fire" data-player="A" data-lane="1"><span class="lane-status-track">轨2</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
+            </div>
+            <button class="card" data-player="A" data-slot="2"></button>
+            <button class="card" data-player="A" data-slot="3"></button>
+          </div>
+          <div id="hintA" class="player-hint" role="status" aria-live="polite"></div>
+          <div id="deckCountsA" class="deck-counts" aria-label="A 牌库各数值剩余数量">
+            <div class="deck-counts-half deck-counts-first"></div>
+            <button class="redeal-button" data-player="A" disabled><span class="redeal-label">重新配牌 ×1</span></button>
+            <div class="deck-counts-half deck-counts-last"></div>
+          </div>
+        </section>
+
+        <section class="player-controls b" data-player="B">
+          <div class="hand-row">
+            <button class="card" data-player="B" data-slot="0"></button>
+            <button class="card" data-player="B" data-slot="1"></button>
+            <div class="fire-stack">
+              <div class="lane-status can-fire" data-player="B" data-lane="0"><span class="lane-status-track">轨1</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
+              <div id="slotsB" class="slots"><span>进攻名额</span><span class="slots-dots">●●</span></div>
+              <div class="lane-status can-fire" data-player="B" data-lane="1"><span class="lane-status-track">轨2</span><span class="lane-status-dot" aria-hidden="true"></span><span class="lane-status-text">可出击</span></div>
+            </div>
+            <button class="card" data-player="B" data-slot="2"></button>
+            <button class="card" data-player="B" data-slot="3"></button>
+          </div>
+          <div id="hintB" class="player-hint" role="status" aria-live="polite"></div>
+          <div id="deckCountsB" class="deck-counts" aria-label="B 牌库各数值剩余数量">
+            <div class="deck-counts-half deck-counts-first"></div>
+            <button class="redeal-button" data-player="B" disabled><span class="redeal-label">重新配牌 ×1</span></button>
+            <div class="deck-counts-half deck-counts-last"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen" aria-label="对局结算">
+      <div class="result-card">
+        <p class="eyebrow">Match complete</p>
+        <h1 id="resultTitle">对局结束</h1>
+        <p id="resultReason" class="subtitle"></p>
+        <div class="score-grid">
+          <div class="score-side a">
+            <span id="resultNameA" class="result-player-name">玩家 A</span>
+            <strong id="scoreA" class="score">500</strong>
+            <small id="scoreChangeA">本局 ±0 分</small>
+            <div class="result-section-title">胜负账本</div>
+            <div id="ledgerA" class="score-ledger"></div>
+            <div class="result-section-title">数学与防守表现</div>
+            <div id="metricsA" class="player-metrics"></div>
+          </div>
+          <div class="versus">VS</div>
+          <div class="score-side b">
+            <span id="resultNameB" class="result-player-name">玩家 B</span>
+            <strong id="scoreB" class="score">500</strong>
+            <small id="scoreChangeB">本局 ±0 分</small>
+            <div class="result-section-title">胜负账本</div>
+            <div id="ledgerB" class="score-ledger"></div>
+            <div class="result-section-title">数学与防守表现</div>
+            <div id="metricsB" class="player-metrics"></div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="rematchBtn" class="primary">同设置再战</button>
+          <button id="settingsBtn" class="secondary">返回设置</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rulesModal" class="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="rules-panel">
+      <header class="rules-header">
+        <h2 id="rulesTitle">游戏规则</h2>
+        <button id="rulesCloseBtn" class="secondary">关闭</button>
+      </header>
+      <div class="rules-list">
+        <div class="rule-row">
+          <div class="rule-tag">凑整</div>
+          <div class="rule-copy">两数相加<strong>正好等于 1</strong> → 合体成金色 <strong>1.0 金刚</strong>，掉头 1.5 倍速反冲，撞家时本方 <strong>+100 分</strong>、对方 <strong>−100 分</strong>。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag equal">等值</div>
+          <div class="rule-copy">两张普通数字牌<strong>相等（形态可以不同）</strong> → 原地抵消，后出牌方 <strong>+20 分</strong>、对方 <strong>−20 分</strong>。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag">对撞</div>
+          <div class="rule-copy">两个 <strong>1.0 金刚</strong>相撞 → 同时抵消，<strong>双方都不加减分</strong>。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag strip">削甲</div>
+          <div class="rule-copy">任何一张普通牌撞上金刚 → 用 <strong>1.0 减去这张牌</strong>，金刚变回普通单位继续前进。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag neutral">进攻</div>
+          <div class="rule-copy">点击任一卡牌的<strong>上方发往轨道 1</strong>、<strong>下方发往轨道 2</strong>；卡牌中间只显示数字，不响应点击。中央文字只显示「可出击／仅可迎击 ×N／进攻已满」，不能点击。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag intercept">迎击</div>
+          <div class="rule-copy">敌方单位越过中线，对应轨道状态切换为<strong>仅可迎击 ×N</strong>。下一次出牌会强制成为迎击牌；每个来犯单位只给一次机会（打空也算用掉），迎击牌越过中线即消散。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag neutral">配牌</div>
+          <div class="rule-copy">每人每局可使用一次<strong>重新配牌</strong>。敌人越过中线后按钮恢复普通外观；四张牌会翻面重排，并保证至少一张能应对预计最先撞家的敌人，但<strong>不会标出答案</strong>。</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-tag neutral">胜负</div>
+          <div class="rule-copy">双方从 <strong>500 分</strong>开始，总分恒为 1000。单位撞家或完成等值抵消时一方加分、另一方减分；先到 1000 分或 120 秒后分数较高者获胜。</div>
+        </div>
+      </div>
+      <div class="rules-notes">
+        <div><strong>卡池：</strong>0.2、0.25、0.3、0.4、0.6、0.7、0.75、0.8。每张牌的形态在抽牌时随机，范围由首页题型决定；一般模式按 <strong>H</strong> 切换明牌／暗牌。</div>
+        <div><strong>单人测试快捷键：</strong>A 每张牌轨1用 <strong>1 2 3 4</strong>、轨2用 <strong>Q W E R</strong>　｜　B 每张牌轨1用 <strong>7 8 9 0</strong>、轨2用 <strong>U I O P</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="portrait-warning"><div><span>↻</span>请将设备转为横屏<br><small>双人对战需要左右独立操作区</small></div></div>
+
+  <script>/*__INLINE_GAME_JS__*/</script>
+</body>
+</html>

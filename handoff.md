@@ -25,14 +25,14 @@ score_format: number
 
 当前项目已经进入已上线、持续微调阶段：
 
-- 主程序：`index.html`，自包含 HTML/CSS/JavaScript，无外部运行依赖
+- 主程序源码：`src/index.html`、`src/styles.css`、`src/tournament-bootstrap.js`、`src/app.js`
+- 发布产物：根目录 `index.html`，由 `node tools/build-game.mjs` 生成，仍为自包含 HTML/CSS/JavaScript
 - 当前 GDD：`等值交易战-GDD-v1.2.md`，内容为 v1.2 实现同步版
 - 本交接文件：`handoff.md`
 - GitHub：`https://github.com/bklim1987/equiv-clash`，公开仓库，生产分支 `main`
-- 当前生产提交：`6924ae4 加入先备教学入口并更新 Tournament 参数`
 - 生产地址：`https://equiv-clash.bklim.app`；Cloudflare Pages 备用地址：`https://equiv-clash.pages.dev`
 - 部署方式：Cloudflare Pages 连接 GitHub `main` 自动部署
-- 游戏主体不是 VIT；`learning/` 是独立的 VIT 先备教学模块，保留批注工具与可编辑源码
+- 游戏主体不是 VIT；`learning/` 是独立的 VIT 先备教学模块，保留批注工具与可编辑源码，公开路径为 `https://equiv-clash.bklim.app/explore`
 
 关键设计原则：数学判断必须发生在出牌循环中；玩家需要读取对手的数，而不是依靠颜色或图案。
 
